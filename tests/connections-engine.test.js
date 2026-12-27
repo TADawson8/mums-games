@@ -1,5 +1,11 @@
 import { BIRTHDAY_PUZZLE, PUZZLES } from '../games/connections/puzzles.js';
 import { isMumsBirthday } from '../shared/js/daily.js';
+import { getJSON, remove, setJSON } from '../shared/js/storage.js';
+import {
+  getResumeConnectionsPuzzleId,
+  saveLastWallId,
+  savePuzzleProgress,
+} from '../games/connections/storage.js';
 import {
   buildConnectionsShareText,
   createConnectionsState,
@@ -177,6 +183,45 @@ export const CONNECTIONS_TESTS = [
       assertEqual(JSON.stringify(rt), JSON.stringify(state), 'Round-trip exact');
       assertEqual(isMumsBirthday(new Date(2027, 2, 1)), true, 'March 1st detected as birthday');
       assertEqual(isMumsBirthday(new Date(2027, 2, 2)), false, 'March 2nd not birthday');
+    },
+  },
+  {
+    name: 'Connections 7. Resumes last played or completed wall instead of resetting to Wall #1',
+    fn() {
+      const prevProgress = getJSON('connections:progress', null);
+      const prevLastWall = getJSON('connections:last_wall', null);
+      const nonBirthdayDate = new Date(2027, 5, 10);
+      try {
+        remove('connections:progress');
+        remove('connections:last_wall');
+
+        // Mark Walls #1, #2, #3 as completed without setting last_wall
+        for (const id of [1, 2, 3]) {
+          const st = createConnectionsState(PUZZLES.find((p) => p.id === id));
+          st.status = 'won';
+          st.solvedGroups = st.groups.slice();
+          st.remainingTiles = [];
+          savePuzzleProgress(st, { counted: true });
+        }
+        assertEqual(
+          getResumeConnectionsPuzzleId(PUZZLES, BIRTHDAY_PUZZLE, nonBirthdayDate),
+          3,
+          'Falls back to latest/highest completed wall when last_wall is missing'
+        );
+
+        // Explicitly remember Wall #4
+        saveLastWallId(4);
+        assertEqual(
+          getResumeConnectionsPuzzleId(PUZZLES, BIRTHDAY_PUZZLE, nonBirthdayDate),
+          4,
+          'Resumes saved last_wall id'
+        );
+      } finally {
+        if (prevProgress === null) remove('connections:progress');
+        else setJSON('connections:progress', prevProgress);
+        if (prevLastWall === null) remove('connections:last_wall');
+        else setJSON('connections:last_wall', prevLastWall);
+      }
     },
   },
 ];

@@ -14,6 +14,8 @@ import {
   undo,
 } from '../games/spider-solitaire/engine.js';
 import { findHints } from '../games/spider-solitaire/hints.js';
+import { getJSON, remove, setJSON } from '../shared/js/storage.js';
+import { hasActiveSpiderGame, saveGame } from '../games/spider-solitaire/storage.js';
 
 function assert(condition, message) {
   if (!condition) {
@@ -289,6 +291,28 @@ export const TESTS = [
       assert(roundTripped !== null, 'Deserialize succeeded');
       assertEqual(JSON.stringify(roundTripped), JSON.stringify(state), 'Exact round-trip match');
       assertEqual(deserializeState({ broken: true }), null, 'Rejects invalid saved state');
+    },
+  },
+  {
+    name: '11. hasActiveSpiderGame returns false for a won game and true for an in-progress game',
+    fn() {
+      const prevSaved = getJSON('spider:saved_game', null);
+      try {
+        const wonState = createNewGame({ rng: createSeededRng(7) });
+        wonState.moves = 42;
+        wonState.won = true;
+        saveGame(wonState, { elapsedSeconds: 120, countedAsPlayed: true });
+        assertEqual(hasActiveSpiderGame(), false, 'Won game is not active');
+
+        const activeState = createNewGame({ rng: createSeededRng(8) });
+        activeState.moves = 3;
+        activeState.won = false;
+        saveGame(activeState, { elapsedSeconds: 15, countedAsPlayed: true });
+        assertEqual(hasActiveSpiderGame(), true, 'In-progress game with moves > 0 is active');
+      } finally {
+        if (prevSaved === null) remove('spider:saved_game');
+        else setJSON('spider:saved_game', prevSaved);
+      }
     },
   },
 ];

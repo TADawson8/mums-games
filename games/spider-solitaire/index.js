@@ -53,9 +53,10 @@ export function mount(container, { onNavigateHome }) {
   setSoundEnabled(settings.soundEnabled);
 
   const saved = loadSavedGame();
-  let state = saved ? saved.state : createNewGame({ suitCount: 1 });
-  let elapsedSeconds = saved ? saved.elapsedSeconds : 0;
-  let countedAsPlayed = saved ? saved.countedAsPlayed : false;
+  const resumable = saved && !saved.state.won ? saved : null;
+  let state = resumable ? resumable.state : createNewGame({ suitCount: 1 });
+  let elapsedSeconds = resumable ? resumable.elapsedSeconds : 0;
+  let countedAsPlayed = resumable ? resumable.countedAsPlayed : false;
 
   let hint = null;
   let hintCycle = 0;
@@ -136,6 +137,16 @@ export function mount(container, { onNavigateHome }) {
       </div>
 
       <main class="spider-tableau" data-tableau aria-label="Spider Solitaire board"></main>
+      <div class="spider-won-overlay hidden" data-won-overlay role="region" aria-label="Game completed">
+        <div class="spider-won-card">
+          <h2>You Won! Well Done!</h2>
+          <p>All 8 Spade runs completed — ready for another deal?</p>
+          <div class="spider-won-actions">
+            <button type="button" class="btn btn-secondary" data-overlay-home>Back to Hub</button>
+            <button type="button" class="btn btn-primary" data-overlay-new>New Game</button>
+          </div>
+        </div>
+      </div>
       <div class="drag-layer" data-drag-layer aria-hidden="true"></div>
     </div>
   `;
@@ -153,6 +164,7 @@ export function mount(container, { onNavigateHome }) {
   const stockCardsEl = container.querySelector('[data-stock-cards]');
   const stockCountEl = container.querySelector('[data-stock-count]');
   const undoBtnEl = container.querySelector('[data-action="undo"]');
+  const wonOverlayEl = container.querySelector('[data-won-overlay]');
 
   // Re-organize DOM seamlessly for portrait/desktop vs landscape side rail via media query watcher
   const landscapeMq = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
@@ -217,6 +229,7 @@ export function mount(container, { onNavigateHome }) {
     metricsEl.classList.toggle('hidden', !settings.showScoreTimer);
     shellEl.classList.toggle('large-print', Boolean(settings.largePrint));
     undoBtnEl.disabled = state.history.length === 0;
+    wonOverlayEl?.classList.toggle('hidden', !state.won);
   }
 
   function persist() {
@@ -619,6 +632,11 @@ export function mount(container, { onNavigateHome }) {
   container.querySelector('[data-action="stats"]').addEventListener('click', openStatsModal);
   container.querySelector('[data-action="settings"]').addEventListener('click', openSettingsModal);
   stockBtnEl.addEventListener('click', handleDeal);
+  container.querySelector('[data-overlay-new]')?.addEventListener('click', startNewGame);
+  container.querySelector('[data-overlay-home]')?.addEventListener('click', () => {
+    persist();
+    onNavigateHome();
+  });
 
   // Drag & drop controller
   const dragController = attachDragController({
@@ -707,8 +725,8 @@ export function mount(container, { onNavigateHome }) {
 
   // Initial render
   syncLayoutStructure();
-  redraw({ dealAnimate: !saved });
-  if (!saved) {
+  redraw({ dealAnimate: !resumable });
+  if (!resumable) {
     persist();
     playNewGameDeal();
   }

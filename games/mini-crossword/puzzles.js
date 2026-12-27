@@ -14,10 +14,10 @@ export const MINI_CROSSWORDS = [
     ],
     across: {
       1: 'Auction bundle', // LOT
-      4: 'Work steadily for', // EARN
-      6: 'Sleep-time story', // DREAM
-      8: 'Keep progress safe', // SAVE
-      9: 'Badger hideout', // DEN
+      4: 'Be paid for work', // EARN
+      6: 'Night-time vision while asleep', // DREAM
+      8: 'Put money aside', // SAVE
+      9: 'Fox or lion lair', // DEN
     },
     down: {
       1: 'Guided along', // LED
@@ -39,16 +39,16 @@ export const MINI_CROSSWORDS = [
     ],
     across: {
       1: 'Warm embrace', // HUG
-      4: 'Gentle hue', // TONE
+      4: 'Shade of colour, or musical note', // TONE
       5: 'Orchard produce', // FRUIT
       6: 'Sunrise compass point', // EAST
-      7: 'Woad or madder colour', // DYE
+      7: 'Colour cloth or hair', // DYE
     },
     down: {
       1: 'Cosy home building', // HOUSE
       2: 'Standard measure', // UNIT
       3: 'Fetch', // GET
-      4: 'Seed starting flat', // TRAY
+      4: 'Tea-serving platter', // TRAY
       5: 'Gave treats to Tilly', // FED
     },
   },
@@ -63,15 +63,15 @@ export const MINI_CROSSWORDS = [
       '##RED',
     ],
     across: {
-      1: 'Ale climbing vine', // HOP
+      1: 'Jump on one foot, or beer vine', // HOP
       4: 'Sturdy dark metal', // IRON
       6: 'Fresh crisp garden dish', // SALAD
       8: 'Molten volcanic rock', // LAVA
       9: 'Robin breast hue', // RED
     },
     down: {
-      1: 'That gentleman\'s', // HIS
-      2: 'Spoken history', // ORAL
+      1: 'Belonging to him', // HIS
+      2: 'Spoken, not written', // ORAL
       3: 'Near the Arctic', // POLAR
       5: 'Main church hall', // NAVE
       7: 'Father', // DAD
@@ -91,7 +91,7 @@ export const MINI_CROSSWORDS = [
       1: 'Pub bitter', // ALE
       4: 'Glossy black farm bird', // CROW
       5: 'Traditional English county', // SHIRE
-      6: 'Gentle comfort', // EASE
+      6: 'Comfort and lack of effort', // EASE
       7: 'Enjoyed a scone', // ATE
     },
     down: {
@@ -114,8 +114,8 @@ export const MINI_CROSSWORDS = [
     ],
     across: {
       1: 'Allotment task', // JOB
-      4: 'Work steadily for', // EARN
-      6: 'Marching group', // TROOP
+      4: 'Be paid for work', // EARN
+      6: 'Group of soldiers or Scouts', // TROOP
       8: 'Irish ___ bread', // SODA
       9: 'Door unlocker', // KEY
     },
@@ -123,7 +123,7 @@ export const MINI_CROSSWORDS = [
       1: 'Black Whitby gem', // JET
       2: 'Rowing boat blades', // OARS
       3: 'Small babbling stream', // BROOK
-      5: 'Stem leaf joint', // NODE
+      5: 'Joint on a plant stem', // NODE
       7: 'Settle the bill', // PAY
     },
   },
@@ -142,11 +142,11 @@ export const MINI_CROSSWORDS = [
       4: 'Salty oceans', // SEAS
       5: 'Picnic tea container', // FLASK
       6: 'Fragrant garden icon', // ROSE
-      7: 'Up until now', // YET
+      7: 'So far; still', // YET
     },
     down: {
       1: 'Makes dough rise', // YEAST
-      2: 'Gentle comfort', // EASE
+      2: 'Comfort and lack of effort', // EASE
       3: 'Pose a question', // ASK
       4: 'Blackthorn gin berry', // SLOE
       5: 'Sizzle in a pan', // FRY
@@ -165,15 +165,15 @@ export const MINI_CROSSWORDS = [
     across: {
       1: 'Neither... ___', // NOR
       4: 'Musical work', // OPUS
-      6: 'River mouth fan', // DELTA
+      6: 'Triangular river mouth', // DELTA
       8: 'Tidy and well kept', // NEAT
       9: 'Dark loaf grain', // RYE
     },
     down: {
       1: 'Agree silently', // NOD
-      2: 'Wide and welcoming', // OPEN
-      3: 'Straight measuring strip', // RULER
-      5: 'Linger for tea', // STAY
+      2: 'Not shut', // OPEN
+      3: 'Tool for drawing straight lines', // RULER
+      5: 'Remain in place', // STAY
       7: 'Enjoyed a scone', // ATE
     },
   },
@@ -188,18 +188,18 @@ export const MINI_CROSSWORDS = [
       'RYE##',
     ],
     across: {
-      1: 'Gallery craft', // ART
+      1: 'Paintings and sculpture', // ART
       4: 'Group of three', // TRIO
       5: 'Cost on the tag', // PRICE
-      6: 'Gentle comfort', // EASE
+      6: 'Comfort and lack of effort', // EASE
       7: 'Dark loaf grain', // RYE
     },
     down: {
       1: 'Get up or occur', // ARISE
-      2: 'Pudding grain', // RICE
+      2: 'Grain for pudding or curry', // RICE
       3: 'End of a knitted sock', // TOE
-      4: 'Seed starting flat', // TRAY
-      5: 'For each', // PER
+      4: 'Tea-serving platter', // TRAY
+      5: 'For each one', // PER
     },
   },
   {
@@ -222,9 +222,9 @@ export const MINI_CROSSWORDS = [
     down: {
       1: 'Compost breakdown', // ROT
       2: 'Sturdy dark metal', // IRON
-      3: 'Show prize ribbon', // MEDAL
-      5: 'Keep progress safe', // SAVE
-      7: 'Up until now', // YET
+      3: 'Gold, silver or bronze prize', // MEDAL
+      5: 'Put money aside', // SAVE
+      7: 'So far; still', // YET
     },
   },
   {
@@ -238,17 +238,17 @@ export const MINI_CROSSWORDS = [
       'ANT##',
     ],
     across: {
-      1: 'Sweet tree resin', // GUM
+      1: 'Chewy mint, or tree sap', // GUM
       4: 'Certain and steady', // SURE
-      5: 'All tired out', // SPENT
-      6: 'Hill footpath gap', // PASS
+      5: 'Paid out, or worn out', // SPENT
+      6: 'Mountain footpath, or go by', // PASS
       7: 'Busy garden insect', // ANT
     },
     down: {
       1: 'Welcome visitor', // GUEST
       2: 'Stone garden planters', // URNS
       3: 'Encountered', // MET
-      4: 'Bridge arch width', // SPAN
+      4: 'Width of a bridge arch', // SPAN
       5: 'Bath\'s Roman feature', // SPA
     },
   },
@@ -263,16 +263,16 @@ export const MINI_CROSSWORDS = [
       '##PAN',
     ],
     across: {
-      1: 'Jelly firming up', // SET
+      1: 'Matching group of cups', // SET
       4: 'Rowing boat blades', // OARS
       6: 'Evidence for a sleuth', // PROOF
-      8: 'Stem leaf joint', // NODE
+      8: 'Joint on a plant stem', // NODE
       9: 'Sauce-making pot', // PAN
     },
     down: {
-      1: 'Dunked crust', // SOP
-      2: 'Work steadily for', // EARN
-      3: 'Marching group', // TROOP
+      1: 'Soak up gravy with bread', // SOP
+      2: 'Be paid for work', // EARN
+      3: 'Group of soldiers or Scouts', // TROOP
       5: 'Irish ___ bread', // SODA
       7: 'Low marshy plain', // FEN
     },
@@ -289,10 +289,10 @@ export const MINI_CROSSWORDS = [
     ],
     across: {
       1: 'Sweet cake spirit', // RUM
-      4: 'Pine tree seed holder', // CONE
+      4: 'Ice cream holder, or pine seed case', // CONE
       5: 'Braided strand', // PLAIT
-      6: 'Reddish iron coat', // RUST
-      7: 'Up until now', // YET
+      6: 'Flaky orange corrosion on iron', // RUST
+      7: 'So far; still', // YET
     },
     down: {
       1: 'Classic Sunday dinner', // ROAST
@@ -321,10 +321,10 @@ export const MINI_CROSSWORDS = [
     },
     down: {
       1: 'Needle\'s threading hole', // EYE
-      2: 'Sweet loaf flavour', // MALT
-      3: 'Town or city life', // URBAN
+      2: 'Barley in Horlicks or beer', // MALT
+      3: 'Of towns and cities', // URBAN
       5: 'Rounded cathedral roof', // DOME
-      7: 'Rainy walk', // WET
+      7: 'Soaked by rain', // WET
     },
   },
   {
@@ -338,7 +338,7 @@ export const MINI_CROSSWORDS = [
       'OWN##',
     ],
     across: {
-      1: 'Dairy pasture friend', // COW
+      1: 'Farm animal giving milk', // COW
       4: 'Honoured British lady', // DAME
       5: 'Gave it a good go', // TRIED
       6: 'Give a friendly heads-up', // WARN
@@ -346,10 +346,10 @@ export const MINI_CROSSWORDS = [
     },
     down: {
       1: 'Pile of trail stones', // CAIRN
-      2: 'Weather portent', // OMEN
+      2: 'Sign of things to come', // OMEN
       3: 'Marry', // WED
       4: 'Sketch a garden scene', // DRAW
-      5: 'A cosy pair', // TWO
+      5: 'Number of shoes in a pair', // TWO
     },
   },
   {
@@ -367,12 +367,12 @@ export const MINI_CROSSWORDS = [
       4: 'Shallow stream crossing', // FORD
       6: 'Rest lightly on water', // FLOAT
       8: 'Rounded cathedral roof', // DOME
-      9: 'Sweet garden pod', // PEA
+      9: 'Small green veg in a pod', // PEA
     },
     down: {
-      1: 'Switched down', // OFF
+      1: 'Not switched on', // OFF
       2: 'Gently mix in flour', // FOLD
-      3: 'Marching group', // TROOP
+      3: 'Group of soldiers or Scouts', // TROOP
       5: 'Honoured British lady', // DAME
       7: 'Classic British brew', // TEA
     },
@@ -396,8 +396,8 @@ export const MINI_CROSSWORDS = [
     },
     down: {
       1: 'Roof support beam', // TRUSS
-      2: 'Reddish iron coat', // RUST
-      3: 'Up until now', // YET
+      2: 'Flaky orange corrosion on iron', // RUST
+      3: 'So far; still', // YET
       4: 'Oak, ash or beech', // TREE
       5: 'Call of a gull', // CRY
     },
@@ -417,14 +417,14 @@ export const MINI_CROSSWORDS = [
       4: 'Rowing boat blades', // OARS
       6: 'Good dog biscuit!', // TREAT
       8: 'Main church hall', // NAVE
-      9: 'Badger hideout', // DEN
+      9: 'Fox or lion lair', // DEN
     },
     down: {
       1: 'Terracotta planter', // POT
-      2: 'Work steadily for', // EARN
+      2: 'Be paid for work', // EARN
       3: 'Step lightly', // TREAD
-      5: 'Keep progress safe', // SAVE
-      7: 'Double five', // TEN
+      5: 'Put money aside', // SAVE
+      7: 'Fingers on both hands', // TEN
     },
   },
   {
@@ -438,18 +438,18 @@ export const MINI_CROSSWORDS = [
       'ILL##',
     ],
     across: {
-      1: 'Negative word', // NOT
-      4: 'Wander the downs', // ROVE
+      1: 'Word that means no', // NOT
+      4: 'Wander far and wide', // ROVE
       5: 'Days in a week', // SEVEN
       6: 'Eager and sharp', // KEEN
       7: 'Under the weather', // ILL
     },
     down: {
       1: 'Cosy mystery book', // NOVEL
-      2: 'Warm baking cabinet', // OVEN
-      3: 'Double five', // TEN
+      2: 'Where scones are baked', // OVEN
+      3: 'Fingers on both hands', // TEN
       4: 'Wooden cotton spool', // REEL
-      5: 'Snow slide', // SKI
+      5: 'Glide down a snowy slope', // SKI
     },
   },
   {
@@ -470,7 +470,7 @@ export const MINI_CROSSWORDS = [
       9: 'Yes (old word)', // YEA
     },
     down: {
-      1: 'Dunked crust', // SOP
+      1: 'Soak up gravy with bread', // SOP
       2: 'Sword-leaved garden bloom', // IRIS
       3: 'Pass along a message', // RELAY
       5: 'Flat sea fish', // SOLE
@@ -489,9 +489,9 @@ export const MINI_CROSSWORDS = [
     ],
     across: {
       1: 'Pull a barge', // TOW
-      4: 'Mystery solver', // HERO
+      4: 'Brave main character', // HERO
       5: 'Broaden a garden path', // WIDEN
-      6: 'Fair chances', // ODDS
+      6: 'Bookmaker\'s chances', // ODDS
       7: 'Door unlocker', // KEY
     },
     down: {
@@ -513,14 +513,14 @@ export const MINI_CROSSWORDS = [
       '##WED',
     ],
     across: {
-      1: 'Rock bearing metal', // ORE
+      1: 'Metal-bearing rock', // ORE
       4: 'Pressed woollen fabric', // FELT
-      6: 'Wool strand (UK)', // FIBRE
+      6: 'Natural wool thread, or roughage', // FIBRE
       8: 'Naming word', // NOUN
       9: 'Marry', // WED
     },
     down: {
-      1: 'Switched down', // OFF
+      1: 'Not switched on', // OFF
       2: 'Bridle strap', // REIN
       3: 'Arm bending joint', // ELBOW
       5: 'Right and factual', // TRUE
@@ -541,15 +541,15 @@ export const MINI_CROSSWORDS = [
       1: 'Friendly wager', // BET
       4: 'Mild fright', // FEAR
       5: 'Spiced evening dish', // CURRY
-      6: 'Weather portent', // OMEN
-      7: 'Rainy walk', // WET
+      6: 'Sign of things to come', // OMEN
+      7: 'Soaked by rain', // WET
     },
     down: {
       1: 'Round flat wool cap', // BERET
-      2: 'Work steadily for', // EARN
+      2: 'Be paid for work', // EARN
       3: 'Have a go', // TRY
-      4: 'Whiff of smoke', // FUME
-      5: 'Dairy pasture friend', // COW
+      4: 'Puff of smoke, or seethe', // FUME
+      5: 'Farm animal giving milk', // COW
     },
   },
   {
@@ -563,18 +563,18 @@ export const MINI_CROSSWORDS = [
       '##FAR',
     ],
     across: {
-      1: 'Lively energy', // PEP
+      1: 'Lively energy and zest', // PEP
       4: 'Rowing boat blades', // OARS
-      6: 'Marching group', // TROOP
-      8: 'Stem leaf joint', // NODE
+      6: 'Group of soldiers or Scouts', // TROOP
+      8: 'Joint on a plant stem', // NODE
       9: 'A long way off', // FAR
     },
     down: {
       1: 'Terracotta planter', // POT
-      2: 'Work steadily for', // EARN
+      2: 'Be paid for work', // EARN
       3: 'Evidence for a sleuth', // PROOF
       5: 'Irish ___ bread', // SODA
-      7: 'For each', // PER
+      7: 'For each one', // PER
     },
   },
   {
@@ -588,18 +588,18 @@ export const MINI_CROSSWORDS = [
       'ONE##',
     ],
     across: {
-      1: 'Court warmly', // WOO
+      1: 'Try to win someone\'s heart', // WOO
       4: 'Gentle curve in a lane', // BEND
       5: 'Copy through thin paper', // TRACE
-      6: 'Rolling sea crest', // WAVE
-      7: 'Single unit', // ONE
+      6: 'Sea swell, or greeting gesture', // WAVE
+      7: 'First counting number', // ONE
     },
     down: {
-      1: 'Lace threads into cloth', // WEAVE
+      1: 'Make cloth on a loom', // WEAVE
       2: 'A single time', // ONCE
       3: 'Lyric poem', // ODE
       4: 'Wholemeal wheat husk', // BRAN
-      5: 'A cosy pair', // TWO
+      5: 'Number of shoes in a pair', // TWO
     },
   },
 ];

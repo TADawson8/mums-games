@@ -12,6 +12,7 @@ import {
   toggleTile,
 } from './engine.js';
 import {
+  getResumeConnectionsPuzzleId,
   loadAllProgress,
   loadConnectionsSettings,
   loadConnectionsStats,
@@ -19,6 +20,7 @@ import {
   resetConnectionsStats,
   saveConnectionsSettings,
   saveConnectionsStats,
+  saveLastWallId,
   savePuzzleProgress,
 } from './storage.js';
 import { copyShareText } from '../../shared/js/share.js';
@@ -67,6 +69,9 @@ export function mount(container, { onNavigateHome }) {
 
   function openPuzzle(puzzleId) {
     const puzzle = findPuzzleById(puzzleId);
+    if (puzzle.id !== BIRTHDAY_PUZZLE.id) {
+      saveLastWallId(puzzle.id);
+    }
     const saved = loadPuzzleProgress(puzzle.id);
     if (saved) {
       state = saved.state;
@@ -133,13 +138,15 @@ export function mount(container, { onNavigateHome }) {
 
   function findNextUnplayedId() {
     const all = loadAllProgress();
+    const curIdx = PUZZLES.findIndex((p) => p.id === state?.puzzleId);
+    const startIdx = curIdx >= 0 ? curIdx : dailyIndex;
     for (let offset = 1; offset <= PUZZLES.length; offset += 1) {
-      const idx = (dailyIndex + offset) % PUZZLES.length;
+      const idx = (startIdx + offset) % PUZZLES.length;
       const id = PUZZLES[idx].id;
       const entry = all[String(id)];
       if (!entry || entry.state?.status === 'playing') return id;
     }
-    return PUZZLES[(state.puzzleId) % PUZZLES.length].id;
+    return PUZZLES[(startIdx + 1) % PUZZLES.length].id;
   }
 
   function render() {
@@ -501,7 +508,7 @@ export function mount(container, { onNavigateHome }) {
     }
   }
 
-  openPuzzle(previewBirthday ? BIRTHDAY_PUZZLE.id : todaysPuzzle.id);
+  openPuzzle(previewBirthday ? BIRTHDAY_PUZZLE.id : getResumeConnectionsPuzzleId(PUZZLES, BIRTHDAY_PUZZLE));
   window.addEventListener('keydown', onKeyDown);
 
   return {

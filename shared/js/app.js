@@ -1,6 +1,6 @@
 import { GAMES } from './games-registry.js';
 import { isMumsBirthday } from './daily.js';
-import { initPWA, isInstallAvailable, onInstallAvailable, promptInstall } from './pwa.js';
+import { initPWA, isInstallAvailable, isUpdateReady, onInstallAvailable, promptInstall } from './pwa.js';
 import { unlockAudio } from './sound.js';
 
 const SPADE_SVG = `
@@ -123,6 +123,10 @@ function renderGameArt(art) {
 }
 
 function renderHub() {
+  if (isUpdateReady()) {
+    window.location.reload();
+    return;
+  }
   unmountActive();
   document.title = "Mum's Games";
 
