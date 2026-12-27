@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mums-games-v5';
+const CACHE_NAME = 'mums-games-v6';
 
 const PRECACHE_ASSETS = [
   './',

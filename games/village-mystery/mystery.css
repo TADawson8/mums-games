@@ -149,6 +149,59 @@
   line-height: 1.38;
 }
 
+/* Tutorial coach card & gentle prompt */
+.m-tutorial-coach {
+  background: linear-gradient(135deg, #fff8de 0%, #eaf6ef 100%);
+  border: 2px solid #d9a724;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 12px rgba(20, 32, 26, 0.08);
+}
+
+.m-tut-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.m-tut-step {
+  font-size: 0.78rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b4300;
+}
+
+.m-tut-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: #1f2a24;
+}
+
+.m-tut-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #fff7dc;
+  border: 1px solid #ebd178;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #463500;
+}
+
+.m-tut-prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 /* L-shaped Logic Grid */
 .m-grid-card {
   padding: 10px 8px 12px;

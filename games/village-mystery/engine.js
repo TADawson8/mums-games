@@ -278,9 +278,107 @@ function makeEmptyMatrix(n) {
   return Array.from({ length: n }, () => Array(n).fill(0));
 }
 
+export const TUTORIAL_STEPS = [
+  {
+    subgrid: 'il',
+    r: 1,
+    c: 2,
+    target: 1,
+    text: 'Start with Clue 1 in the bottom <strong>Items × Locations</strong> grid: tap <strong>Teapot × Conservatory</strong> twice to place a <strong>✓</strong>. (The <strong>✕</strong> marks fill in automatically!)',
+  },
+  {
+    subgrid: 'si',
+    r: 0,
+    c: 1,
+    target: 1,
+    text: 'Clue 3 says neither Chef Plum nor Lady Bramble brought the Silver Teapot — so <strong>Rev. Finch</strong> must have it! Tap <strong>Finch × Teapot</strong> twice to place <strong>✓</strong>.',
+  },
+  {
+    subgrid: 'sl',
+    r: 0,
+    c: 2,
+    target: 1,
+    text: 'Now connect the grids! Finch has the Teapot, and the Teapot is in the Conservatory — tap <strong>Finch × Conservatory</strong> twice to mark <strong>✓</strong>.',
+  },
+  {
+    subgrid: 'sl',
+    r: 1,
+    c: 0,
+    target: -1,
+    text: 'Clue 2 says Chef Plum was not at the Potting Shed. Tap <strong>Plum × Shed</strong> once for <strong>✕</strong> — that leaves Plum in the Tearoom and Lady Bramble in the Shed!',
+  },
+  {
+    subgrid: null,
+    r: -1,
+    c: -1,
+    target: null,
+    text: 'Now check the gold <strong>Scene Clue</strong> (jam smudges on the Silver Teapot): pick <strong>Rev. Finch • Conservatory • Silver Teapot</strong> below and tap <strong>Accuse!</strong>',
+  },
+];
+
+export function createTutorialMystery() {
+  const suspects = [
+    { id: 'finch', name: 'Rev. Finch', short: 'Finch', icon: '⛪', role: 'Village vicar & bell-ringer' },
+    { id: 'plum', name: 'Chef Plum', short: 'Plum', icon: '🧁', role: 'Star baker at the village fête' },
+    { id: 'bramble', name: 'Lady Bramble', short: 'Lady B', icon: '👒', role: 'Head of the Flower Show' },
+  ];
+  const locations = [
+    { id: 'potting_shed', name: 'Potting Shed', short: 'Shed', icon: '🪴' },
+    { id: 'tearoom', name: 'Village Tearoom', short: 'Tearoom', icon: '☕' },
+    { id: 'conservatory', name: 'Conservatory', short: 'Conserv.', icon: '🌿' },
+  ];
+  const items = [
+    { id: 'trowel', name: 'Brass Trowel', short: 'Trowel', icon: '⛏️' },
+    { id: 'teapot', name: 'Silver Teapot', short: 'Teapot', icon: '🫖' },
+    { id: 'secateurs', name: 'Secateurs', short: 'Shears', icon: '✂️' },
+  ];
+  const clues = [
+    { id: 0, type: 'IL_YES', i: 1, l: 2, text: 'The person with the Silver Teapot was at the Conservatory.' },
+    { id: 1, type: 'SL_NO', s: 1, l: 0, text: 'Chef Plum was definitely not at the Potting Shed.' },
+    { id: 2, type: 'NEITHER_SI', s1: 1, s2: 2, i: 1, text: 'Neither Chef Plum nor Lady Bramble brought the Silver Teapot.' },
+    { id: 3, type: 'IL_YES', i: 0, l: 1, text: 'The person with the Brass Trowel was at the Village Tearoom.' },
+  ];
+  return {
+    puzzleNumber: 0,
+    mode: 'tutorial',
+    size: 3,
+    seed: 0,
+    dateKey: getLocalDateKey(),
+    caperTitle: 'Tutorial: The Missing Jam Tart',
+    intro: 'A quick 1-minute practice case to show how the three tick-and-cross grids connect together!',
+    sceneClue: 'Raspberry jam smudges were found on the Silver Teapot.',
+    sceneType: 'item',
+    sceneTargetIdx: 1,
+    wrapUp: 'Rev. Finch was sneaking the jam tart in the Conservatory beside the Silver Teapot! You’re ready to solve today’s real mystery.',
+    suspects,
+    locations,
+    items,
+    clues,
+    solution: {
+      locOf: [2, 1, 0],
+      itemOf: [1, 0, 2],
+      culpritIdx: 0,
+      culpritLoc: 2,
+      culpritItem: 1,
+    },
+  };
+}
+
+export function getTutorialStepIndex(state) {
+  if (!state || state.puzzle?.mode !== 'tutorial') return -1;
+  for (let i = 0; i < TUTORIAL_STEPS.length; i += 1) {
+    const step = TUTORIAL_STEPS[i];
+    if (!step.subgrid) return i;
+    const val = state.grid[step.subgrid]?.[step.r]?.[step.c];
+    if (val !== step.target) return i;
+  }
+  return TUTORIAL_STEPS.length - 1;
+}
+
 export function createMysteryState(puzzle) {
   const n = puzzle.size;
   return {
+    gridVersion: 2,
     puzzle,
     grid: {
       sl: makeEmptyMatrix(n),
@@ -359,8 +457,8 @@ function isCellTrueInSolution(solution, subgrid, r, c) {
   if (subgrid === 'sl') return solution.locOf[r] === c;
   if (subgrid === 'si') return solution.itemOf[r] === c;
   if (subgrid === 'il') {
-    const owner = solution.itemOf.indexOf(c);
-    return solution.locOf[owner] === r;
+    const owner = solution.itemOf.indexOf(r);
+    return solution.locOf[owner] === c;
   }
   return false;
 }
@@ -406,7 +504,7 @@ export function getLogicHint(state, { autoCross = true } = {}) {
               ? `Hint: ${suspects[r].name} was at the ${locations[c].name}.`
               : sg === 'si'
                 ? `Hint: ${suspects[r].name} had the ${items[c].name}.`
-                : `Hint: The ${items[c].name} was at the ${locations[r].name}.`;
+                : `Hint: The ${items[r].name} was at the ${locations[c].name}.`;
 
           return { type: 'deduce', subgrid: sg, r, c, message };
         }
@@ -484,5 +582,13 @@ export function deserializeMysteryState(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (!raw.puzzle || !raw.grid || !raw.puzzle.solution) return null;
   if (!['playing', 'won'].includes(raw.status)) return null;
-  return JSON.parse(JSON.stringify(raw));
+  const copy = JSON.parse(JSON.stringify(raw));
+  // Repair any older saved game created before the Items x Locations row fix
+  if (copy.gridVersion !== 2) {
+    const n = copy.puzzle.size || 3;
+    copy.grid.il = makeEmptyMatrix(n);
+    copy.history = [];
+    copy.gridVersion = 2;
+  }
+  return copy;
 }

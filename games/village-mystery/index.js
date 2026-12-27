@@ -1,10 +1,13 @@
 import {
+  TUTORIAL_STEPS,
   buildMysteryShareText,
   clearGrid,
   createMysteryState,
+  createTutorialMystery,
   generateMystery,
   getDailyMystery,
   getLogicHint,
+  getTutorialStepIndex,
   submitAccusation,
   toggleClueCrossed,
   toggleGridCell,
@@ -33,6 +36,7 @@ import {
 
 const ICONS = {
   back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  help: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>`,
   stats: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 1 1 0 4h-.09c-.64.07-1.15.49-1.51 1.09z"/></svg>`,
   close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>`,
@@ -49,6 +53,7 @@ export function mount(container, { onNavigateHome }) {
   let counted = false;
   let highlightCell = null; // { subgrid, r, c, type }
   let draftAccuse = { suspect: '', location: '', item: '' };
+  let dismissTutorialPrompt = false;
   let modalOpen = false;
   let activeModalEl = null;
   let toastEl = null;
@@ -67,7 +72,11 @@ export function mount(container, { onNavigateHome }) {
       toastTimer = null;
     }
 
-    if (mode === 'daily') {
+    if (mode === 'tutorial') {
+      size = 3;
+      state = createMysteryState(createTutorialMystery());
+      counted = false;
+    } else if (mode === 'daily') {
       const todayPuzzle = getDailyMystery(size);
       const saved = loadDailyMysteryState(size, todayPuzzle.dateKey);
       if (saved) {
@@ -101,6 +110,7 @@ export function mount(container, { onNavigateHome }) {
   }
 
   function persist() {
+    if (mode === 'tutorial') return;
     if (mode === 'daily') saveDailyMysteryState(state, { counted });
     else savePracticeMysteryState(state, { counted });
   }
@@ -214,19 +224,19 @@ export function mount(container, { onNavigateHome }) {
       }
     });
 
-    // Band 3: Location rows (IL + Legend/Void)
-    locations.forEach((loc, r) => {
+    // Band 3: Item rows (IL: Items x Locations) + Legend/Void
+    items.forEach((it, r) => {
       const topCls = r === 0 ? ' is-top-div' : '';
       parts.push(`
-        <button type="button" class="m-row-hdr${topCls}" data-info="${loc.name}">
-          <span class="m-row-icon">${loc.icon}</span>
-          <span class="m-row-short">${loc.short}</span>
+        <button type="button" class="m-row-hdr${topCls}" data-info="${it.name}">
+          <span class="m-row-icon">${it.icon}</span>
+          <span class="m-row-short">${it.short}</span>
         </button>
       `);
       for (let c = 0; c < n; c += 1) {
         const extra = [];
         if (r === 0) extra.push('is-top-div');
-        parts.push(`<button type="button" class="${cellClasses('il', r, c, extra)}" data-sg="il" data-r="${r}" data-c="${c}" aria-label="${items[c].name} at ${loc.name}">${cellSymbol('il', r, c)}</button>`);
+        parts.push(`<button type="button" class="${cellClasses('il', r, c, extra)}" data-sg="il" data-r="${r}" data-c="${c}" aria-label="${it.name} at ${locations[c].name}">${cellSymbol('il', r, c)}</button>`);
       }
       if (r === 0) {
         parts.push(`
@@ -243,6 +253,12 @@ export function mount(container, { onNavigateHome }) {
   function render() {
     const p = state.puzzle;
     const isWon = state.status === 'won';
+    const isTutorial = mode === 'tutorial';
+    const tutStepIdx = isTutorial && !isWon ? getTutorialStepIndex(state) : -1;
+    const tutStep = tutStepIdx >= 0 ? TUTORIAL_STEPS[tutStepIdx] : null;
+    if (tutStep && tutStep.subgrid) {
+      highlightCell = { subgrid: tutStep.subgrid, r: tutStep.r, c: tutStep.c, type: 'deduce' };
+    }
 
     container.innerHTML = `
       <div class="mystery-shell${settings.largeText ? ' large-text' : ''}">
@@ -253,11 +269,12 @@ export function mount(container, { onNavigateHome }) {
           </button>
 
           <div class="mystery-size-switch" role="tablist" aria-label="Difficulty">
-            <button type="button" class="mode-pill${size === 3 ? ' is-active' : ''}" data-size="3">Gentle 3×3</button>
-            <button type="button" class="mode-pill${size === 4 ? ' is-active' : ''}" data-size="4">Sleuth 4×4</button>
+            <button type="button" class="mode-pill${!isTutorial && size === 3 ? ' is-active' : ''}" data-size="3">Gentle 3×3</button>
+            <button type="button" class="mode-pill${!isTutorial && size === 4 ? ' is-active' : ''}" data-size="4">Sleuth 4×4</button>
           </div>
 
           <div class="topbar-right">
+            <button type="button" class="icon-btn" data-action="help" aria-label="How to play &amp; tutorial" title="How to play">${ICONS.help}</button>
             <button type="button" class="icon-btn" data-action="stats" aria-label="Statistics">${ICONS.stats}</button>
             <button type="button" class="icon-btn" data-action="settings" aria-label="Settings">${ICONS.settings}</button>
           </div>
@@ -265,6 +282,23 @@ export function mount(container, { onNavigateHome }) {
 
         <main class="mystery-main">
           <div class="m-left-col">
+            ${isTutorial && tutStep ? `
+              <section class="m-tutorial-coach" role="status">
+                <div class="m-tut-head">
+                  <span class="m-tut-step">Tutorial • Step ${tutStepIdx + 1} of ${TUTORIAL_STEPS.length}</span>
+                  <button type="button" class="m-mini-btn" data-mode="daily">Skip</button>
+                </div>
+                <p class="m-tut-text">${tutStep.text}</p>
+              </section>
+            ` : (!isTutorial && stats.casesSolved === 0 && !dismissTutorialPrompt ? `
+              <section class="m-tut-prompt">
+                <span>New to logic grids?</span>
+                <div class="m-tut-prompt-actions">
+                  <button type="button" class="m-mini-btn is-active" data-action="start-tutorial">1-Min Tutorial</button>
+                  <button type="button" class="m-mini-btn" data-action="dismiss-tutorial" aria-label="Dismiss">✕</button>
+                </div>
+              </section>
+            ` : '')}
             <section class="m-card m-grid-card">
               <div class="m-grid-help">Tap a square to cycle Blank → ✕ → ✓ (tap any name for details)</div>
               ${buildGridHtml()}
@@ -279,7 +313,7 @@ export function mount(container, { onNavigateHome }) {
           <div class="m-right-col">
             <section class="m-card">
               <div class="m-case-top">
-                <span class="m-case-badge">${mode === 'daily' ? `Daily Case #${p.puzzleNumber}` : 'Practice Case'}</span>
+                <span class="m-case-badge">${isTutorial ? 'Guided Tutorial' : mode === 'daily' ? `Daily Case #${p.puzzleNumber}` : 'Practice Case'}</span>
                 <div class="m-mode-links">
                   <button type="button" class="m-mini-btn${mode === 'daily' ? ' is-active' : ''}" data-mode="daily">Daily</button>
                   <button type="button" class="m-mini-btn${mode === 'practice' ? ' is-active' : ''}" data-mode="practice">New Case</button>
@@ -318,8 +352,11 @@ export function mount(container, { onNavigateHome }) {
                 <h2 class="m-solved-title">Case Closed! Well Done! 🎉</h2>
                 <p class="m-solved-wrap">${p.wrapUp}</p>
                 <div class="m-solved-actions">
-                  <button type="button" class="btn btn-primary" data-action="share">Share Result</button>
-                  <button type="button" class="btn btn-secondary" data-action="new-practice" style="background:#fff;color:#143626;border:1px solid #2b8a5b;">Next Mystery</button>
+                  ${isTutorial
+                    ? '<button type="button" class="btn btn-primary" data-mode="daily">Play Today’s Case</button>'
+                    : `<button type="button" class="btn btn-primary" data-action="share">Share Result</button>
+                       <button type="button" class="btn btn-secondary" data-action="new-practice" style="background:#fff;color:#143626;border:1px solid #2b8a5b;">Next Mystery</button>`
+                  }
                 </div>
               </section>
             ` : `
@@ -365,8 +402,9 @@ export function mount(container, { onNavigateHome }) {
     container.querySelectorAll('[data-size]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextSize = Number(btn.getAttribute('data-size'));
-        if (nextSize === size) return;
-        loadCase(nextSize, mode);
+        const nextMode = mode === 'tutorial' ? 'daily' : mode;
+        if (nextSize === size && mode !== 'tutorial') return;
+        loadCase(nextSize, nextMode);
       });
     });
     container.querySelectorAll('[data-mode]').forEach((btn) => {
@@ -374,6 +412,14 @@ export function mount(container, { onNavigateHome }) {
         const nextMode = btn.getAttribute('data-mode');
         loadCase(size, nextMode, { forceNewPractice: nextMode === 'practice' });
       });
+    });
+    container.querySelector('[data-action="help"]').addEventListener('click', openHelpModal);
+    container.querySelector('[data-action="start-tutorial"]')?.addEventListener('click', () => {
+      loadCase(3, 'tutorial');
+    });
+    container.querySelector('[data-action="dismiss-tutorial"]')?.addEventListener('click', () => {
+      dismissTutorialPrompt = true;
+      render();
     });
     container.querySelector('[data-action="stats"]').addEventListener('click', openStatsModal);
     container.querySelector('[data-action="settings"]').addEventListener('click', openSettingsModal);
@@ -466,7 +512,7 @@ export function mount(container, { onNavigateHome }) {
     }
 
     if (res.won) {
-      if (!counted) {
+      if (mode !== 'tutorial' && !counted) {
         counted = true;
         stats.casesSolved += 1;
         if (res.attempts === 1) stats.firstTrySolves += 1;
@@ -475,7 +521,7 @@ export function mount(container, { onNavigateHome }) {
         saveMysteryStats(stats);
       }
       playPuzzleWin();
-      showToast('Case Closed! Brilliant sleuthing!');
+      showToast(mode === 'tutorial' ? 'Tutorial complete! Ready for today’s case!' : 'Case Closed! Brilliant sleuthing!');
     } else {
       playErrorShake();
       showToast(res.message, 2800);
@@ -488,6 +534,32 @@ export function mount(container, { onNavigateHome }) {
   async function handleShare() {
     const ok = await copyShareText(buildMysteryShareText(state));
     showToast(ok ? 'Copied! Ready to paste in WhatsApp or Messages' : 'Could not copy — please try again');
+  }
+
+  function openHelpModal() {
+    openModal({
+      title: 'How to Play',
+      bodyHtml: `
+        <p style="margin:0 0 10px;">Every case has one culprit, one place, and one item. The grid has three handy sections:</p>
+        <ul style="margin:0 0 12px;padding-left:18px;display:grid;gap:6px;">
+          <li><strong>Top-left (Suspects × Locations):</strong> who was where.</li>
+          <li><strong>Top-right (Suspects × Items):</strong> who carried what.</li>
+          <li><strong>Bottom-left (Items × Locations):</strong> which item was found where — super helpful for linking the other two!</li>
+        </ul>
+        <p style="margin:0;">Tap any square to cycle <strong>Blank → ✕ (no) → ✓ (yes)</strong>. When you place a <strong>✓</strong>, the rest of that row and column cross out automatically.</p>
+      `,
+      actionsHtml: `
+        <button type="button" class="btn btn-secondary" data-help-close>Close</button>
+        <button type="button" class="btn btn-primary" data-help-tut>Start 1-Min Tutorial</button>
+      `,
+      onBind(el) {
+        el.querySelector('[data-help-close]').addEventListener('click', closeModal);
+        el.querySelector('[data-help-tut]').addEventListener('click', () => {
+          closeModal();
+          loadCase(3, 'tutorial');
+        });
+      },
+    });
   }
 
   function openSettingsModal() {

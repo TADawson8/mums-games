@@ -1,11 +1,14 @@
 import {
+  TUTORIAL_STEPS,
   buildMysteryShareText,
   countMatchingWorlds,
   createMysteryState,
+  createTutorialMystery,
   deserializeMysteryState,
   generateMystery,
   getDailyMystery,
   getLogicHint,
+  getTutorialStepIndex,
   serializeMysteryState,
   submitAccusation,
   toggleGridCell,
@@ -117,6 +120,42 @@ export const MYSTERY_TESTS = [
       const rt = deserializeMysteryState(serializeMysteryState(s));
       assertEqual(rt.status, 'won', 'Serialization preserves won status');
       assertEqual(rt.puzzle.caperTitle, s.puzzle.caperTitle, 'Serialization preserves caperTitle');
+    },
+  },
+  {
+    name: 'Mystery 6. Lower-left grid is Items x Locations and Guided Tutorial is uniquely solvable',
+    fn() {
+      const tut = createTutorialMystery();
+      assertEqual(countMatchingWorlds(3, tut.clues), 1, 'Tutorial has exactly 1 unique solution');
+
+      const s = createMysteryState(tut);
+      // Verify step 0..3 advance as marks are placed and match Items x Locations orientation
+      assertEqual(getTutorialStepIndex(s), 0, 'Starts at step 0');
+      toggleGridCell(s, 'il', 1, 2, { autoCross: true }); // X
+      toggleGridCell(s, 'il', 1, 2, { autoCross: true }); // Check (Teapot x Conservatory)
+      assertEqual(getTutorialStepIndex(s), 1, 'Advances to step 1');
+      toggleGridCell(s, 'si', 0, 1, { autoCross: true }); // X
+      toggleGridCell(s, 'si', 0, 1, { autoCross: true }); // Check (Finch x Teapot)
+      assertEqual(getTutorialStepIndex(s), 2, 'Advances to step 2');
+      toggleGridCell(s, 'sl', 0, 2, { autoCross: true }); // X
+      toggleGridCell(s, 'sl', 0, 2, { autoCross: true }); // Check (Finch x Conservatory)
+      assertEqual(getTutorialStepIndex(s), 3, 'Advances to step 3');
+      toggleGridCell(s, 'sl', 1, 0, { autoCross: true }); // X (Plum x Shed)
+      assertEqual(getTutorialStepIndex(s), 4, 'Advances to accuse step 4');
+
+      // Ensure Hint confirms il grid matches Item (row) x Location (col)
+      const h = getLogicHint(s);
+      if (h.subgrid === 'il') {
+        assert(h.message.includes(tut.items[h.r].name) && h.message.includes(tut.locations[h.c].name), 'Hint uses Item row x Location col');
+      }
+
+      // Ensure legacy saved state without gridVersion resets stale il grid cleanly
+      const legacy = serializeMysteryState(s);
+      delete legacy.gridVersion;
+      legacy.grid.il[0][0] = 1;
+      const repaired = deserializeMysteryState(legacy);
+      assertEqual(repaired.gridVersion, 2, 'Upgraded gridVersion to 2');
+      assertEqual(repaired.grid.il[0][0], 0, 'Cleared legacy il grid marks');
     },
   },
 ];
