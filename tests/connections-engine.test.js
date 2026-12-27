@@ -1,4 +1,5 @@
-import { PUZZLES } from '../games/connections/puzzles.js';
+import { BIRTHDAY_PUZZLE, PUZZLES } from '../games/connections/puzzles.js';
+import { isMumsBirthday } from '../shared/js/daily.js';
 import {
   buildConnectionsShareText,
   createConnectionsState,
@@ -21,13 +22,13 @@ function assertEqual(actual, expected, msg) {
 
 export const CONNECTIONS_TESTS = [
   {
-    name: 'Connections 1. All 64 UK puzzles are valid with 16 unique tiles and tiers 0..3',
+    name: 'Connections 1. All 65 UK puzzles + hidden Birthday Wall are valid with 16 unique tiles and tiers 0..3',
     fn() {
-      assert(PUZZLES.length >= 64, `Expected >=64 puzzles, got ${PUZZLES.length}`);
+      assert(PUZZLES.length >= 65, `Expected >=65 puzzles, got ${PUZZLES.length}`);
       const ids = new Set();
       const forbiddenSoaps = ['CORONATION', 'EASTENDERS', 'EMMERDALE', 'ROVERS RETURN', 'QUEEN VIC'];
 
-      for (const puzzle of PUZZLES) {
+      for (const puzzle of [...PUZZLES, BIRTHDAY_PUZZLE]) {
         assert(!ids.has(puzzle.id), `Duplicate puzzle id ${puzzle.id}`);
         ids.add(puzzle.id);
         assertEqual(puzzle.groups.length, 4, `Puzzle #${puzzle.id} group count`);
@@ -158,6 +159,8 @@ export const CONNECTIONS_TESTS = [
 
       const rt = deserializeConnectionsState(serializeConnectionsState(state));
       assertEqual(JSON.stringify(rt), JSON.stringify(state), 'Round-trip exact');
+      assertEqual(isMumsBirthday(new Date(2027, 2, 1)), true, 'March 1st detected as birthday');
+      assertEqual(isMumsBirthday(new Date(2027, 2, 2)), false, 'March 2nd not birthday');
     },
   },
 ];

@@ -71,6 +71,31 @@
   color: var(--text-soft);
 }
 
+.hub-birthday-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(245, 197, 66, 0.24) 0%, rgba(255, 226, 130, 0.14) 100%);
+  border: 1.5px solid rgba(245, 197, 66, 0.65);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+}
+
+.hub-birthday-title {
+  font-size: 1.25rem;
+  font-weight: 850;
+  color: #ffe588;
+}
+
+.hub-birthday-desc {
+  font-size: 0.94rem;
+  color: var(--text-light);
+  line-height: 1.4;
+}
+
 .hub-install-banner {
   display: flex;
   align-items: center;

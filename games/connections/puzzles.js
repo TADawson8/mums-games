@@ -582,4 +582,26 @@ export const PUZZLES = [
       { title: '___ LIGHT', tier: 3, items: ['DAY', 'MOON', 'CANDLE', 'NORTHERN'] },
     ],
   },
+  {
+    id: 65,
+    groups: [
+      { title: 'SPANIEL BREEDS', tier: 0, items: ['COCKER', 'SPRINGER', 'CAVALIER', 'SUSSEX'] },
+      { title: 'ISLE OF WIGHT TOWNS', tier: 1, items: ['COWES', 'RYDE', 'VENTNOR', 'SHANKLIN'] },
+      { title: 'SOLENT & ISLAND LIFE', tier: 2, items: ['RED FUNNEL', 'HOVERCRAFT', 'YARMOUTH', 'THE NEEDLES'] },
+      { title: '___ JUG', tier: 3, items: ['TOBY', 'MILK', 'CREAM', 'CLARET'] },
+    ],
+  },
 ];
+
+// Hidden special wall unlocked automatically on 1st March (Mum's birthday!)
+// Also previewable anytime via #/connections?birthday=1
+export const BIRTHDAY_PUZZLE = {
+  id: 1001,
+  isBirthday: true,
+  groups: [
+    { title: 'SIGNS OF 1ST MARCH', tier: 0, items: ['DAFFODIL', 'ST DAVID', 'SPRING', 'LEEK'] },
+    { title: 'ISLE OF WIGHT LANDMARKS', tier: 1, items: ['CARISBROOKE', 'OSBORNE', 'BEMBRIDGE', 'ALUM BAY'] },
+    { title: 'A GOOD DOG WALK', tier: 2, items: ['LEAD', 'TREATS', 'MUDDY PAWS', 'TENNIS BALL'] },
+    { title: 'HAPPY BIRTHDAY, MUM!', tier: 3, items: ['TILLY', 'TOBY', 'COCKER', 'MARCH FIRST'] },
+  ],
+};

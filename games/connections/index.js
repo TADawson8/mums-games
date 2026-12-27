@@ -1,4 +1,4 @@
-import { PUZZLES } from './puzzles.js';
+import { BIRTHDAY_PUZZLE, PUZZLES } from './puzzles.js';
 import {
   MAX_MISTAKES,
   buildConnectionsShareText,
@@ -6,6 +6,7 @@ import {
   deselectAll,
   getDailyConnectionsIndex,
   getProgressiveHint,
+  getTodaysConnectionsPuzzle,
   shuffleRemaining,
   submitConnectionsGuess,
   toggleTile,
@@ -50,6 +51,8 @@ export function mount(container, { onNavigateHome }) {
   setSoundEnabled(settings.soundEnabled);
 
   const dailyIndex = getDailyConnectionsIndex(new Date(), PUZZLES.length);
+  const todaysPuzzle = getTodaysConnectionsPuzzle(PUZZLES, BIRTHDAY_PUZZLE);
+  const previewBirthday = window.location.hash.includes('birthday=1');
   let state = null;
   let counted = false;
   let modalOpen = false;
@@ -57,8 +60,13 @@ export function mount(container, { onNavigateHome }) {
   let toastEl = null;
   let toastTimer = null;
 
+  function findPuzzleById(puzzleId) {
+    if (puzzleId === BIRTHDAY_PUZZLE.id) return BIRTHDAY_PUZZLE;
+    return PUZZLES.find((p) => p.id === puzzleId) || todaysPuzzle;
+  }
+
   function openPuzzle(puzzleId) {
-    const puzzle = PUZZLES.find((p) => p.id === puzzleId) || PUZZLES[dailyIndex];
+    const puzzle = findPuzzleById(puzzleId);
     const saved = loadPuzzleProgress(puzzle.id);
     if (saved) {
       state = saved.state;
@@ -135,7 +143,17 @@ export function mount(container, { onNavigateHome }) {
   }
 
   function render() {
-    const isDaily = state.puzzleId === PUZZLES[dailyIndex].id;
+    const isBirthdayWall = state.puzzleId === BIRTHDAY_PUZZLE.id;
+    const isDaily = !isBirthdayWall && state.puzzleId === PUZZLES[dailyIndex].id;
+    const wallLabel = isBirthdayWall
+      ? 'Birthday Wall 🎂 ▾'
+      : `Wall #${state.puzzleId}${isDaily ? ' • Today' : ''} ▾`;
+    const promptText =
+      state.status === 'playing'
+        ? (isBirthdayWall ? 'Happy Birthday, Mum! 🎂 Find four groups of four!' : 'Create four groups of four!')
+        : state.status === 'won'
+          ? (isBirthdayWall ? 'Happy Birthday, Mum! All four groups solved! 🎂' : 'Brilliant! All four groups solved.')
+          : 'Better luck next time! Here were the groups:';
 
     container.innerHTML = `
       <div class="conn-shell${settings.largeText ? ' large-text' : ''}">
@@ -146,7 +164,7 @@ export function mount(container, { onNavigateHome }) {
           </button>
 
           <button type="button" class="conn-wall-btn" data-action="archive" aria-label="Open puzzle archive">
-            Wall #${state.puzzleId}${isDaily ? ' • Today' : ''} ▾
+            ${wallLabel}
           </button>
 
           <div class="topbar-right">
@@ -156,9 +174,7 @@ export function mount(container, { onNavigateHome }) {
         </header>
 
         <main class="conn-main">
-          <div class="conn-prompt">
-            ${state.status === 'playing' ? 'Create four groups of four!' : state.status === 'won' ? 'Brilliant! All four groups solved.' : 'Better luck next time! Here were the groups:'}
-          </div>
+          <div class="conn-prompt">${promptText}</div>
 
           <section class="conn-board" data-board aria-label="Connections board">
             ${state.solvedGroups.map((g) => `
@@ -485,7 +501,7 @@ export function mount(container, { onNavigateHome }) {
     }
   }
 
-  openPuzzle(PUZZLES[dailyIndex].id);
+  openPuzzle(previewBirthday ? BIRTHDAY_PUZZLE.id : todaysPuzzle.id);
   window.addEventListener('keydown', onKeyDown);
 
   return {

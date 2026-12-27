@@ -113,9 +113,11 @@ export const WORDLE_TESTS = [
       const d1 = getDailyWord(new Date(2026, 11, 27));
       const d2 = getDailyWord(new Date(2026, 11, 27));
       const d3 = getDailyWord(new Date(2026, 11, 28));
+      const bday = getDailyWord(new Date(2027, 2, 1));
       assertEqual(d1.solution, d2.solution, 'Same day returns same word');
       assertEqual(d1.puzzleNumber, 1, 'Epoch day is #1');
       assertEqual(d3.puzzleNumber, 2, 'Next day is #2');
+      assertEqual(bday.solution, 'MARCH', '1st March uses birthday word MARCH');
 
       const s = createWordleState({ mode: 'daily', puzzleNumber: 1, dateKey: d1.dateKey, solution: 'SCONE' });
       submitWordleGuess(s, 'SCALE');

@@ -19,6 +19,10 @@ export function getDayIndex(epochStr = DEFAULT_EPOCH, date = new Date()) {
   return Math.max(0, diffDays);
 }
 
+export function isMumsBirthday(date = new Date()) {
+  return date.getMonth() === 2 && date.getDate() === 1;
+}
+
 export function createSeededRng(seed = 123456789) {
   let state = seed >>> 0;
   return () => {

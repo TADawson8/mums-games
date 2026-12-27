@@ -1,4 +1,4 @@
-import { getDayIndex, seededShuffle } from '../../shared/js/daily.js';
+import { getDayIndex, isMumsBirthday, seededShuffle } from '../../shared/js/daily.js';
 
 export const MAX_MISTAKES = 4;
 export const CONNECTIONS_EPOCH = '2026-12-27';
@@ -9,6 +9,14 @@ export const TIER_EMOJI = ['🟨', '🟩', '🟦', '🟪'];
 export function getDailyConnectionsIndex(date = new Date(), totalPuzzles = 64) {
   const dayIndex = getDayIndex(CONNECTIONS_EPOCH, date);
   return dayIndex % Math.max(1, totalPuzzles);
+}
+
+export function getTodaysConnectionsPuzzle(puzzles, birthdayPuzzle, date = new Date()) {
+  if (birthdayPuzzle && isMumsBirthday(date)) {
+    return birthdayPuzzle;
+  }
+  const idx = getDailyConnectionsIndex(date, puzzles.length);
+  return puzzles[idx];
 }
 
 function buildItemToGroupMap(puzzle) {

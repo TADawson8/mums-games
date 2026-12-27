@@ -1,6 +1,6 @@
 import { getJSON, setJSON } from '../../shared/js/storage.js';
-import { deserializeConnectionsState, getDailyConnectionsIndex, serializeConnectionsState } from './engine.js';
-import { PUZZLES } from './puzzles.js';
+import { deserializeConnectionsState, getTodaysConnectionsPuzzle, serializeConnectionsState } from './engine.js';
+import { BIRTHDAY_PUZZLE, PUZZLES } from './puzzles.js';
 
 const KEY_PROGRESS = 'connections:progress';
 const KEY_STATS = 'connections:stats';
@@ -77,12 +77,16 @@ export function savePuzzleProgress(state, { counted = false } = {}) {
 }
 
 export function getConnectionsHubStatus() {
-  const dailyIdx = getDailyConnectionsIndex(new Date(), PUZZLES.length);
-  const dailyPuzzle = PUZZLES[dailyIdx];
+  const dailyPuzzle = getTodaysConnectionsPuzzle(PUZZLES, BIRTHDAY_PUZZLE);
+  const isBday = Boolean(dailyPuzzle.isBirthday);
   const progress = loadPuzzleProgress(dailyPuzzle.id);
 
   if (!progress) {
-    return { badgeText: 'Daily Ready', badgeTone: 'gold', ctaText: 'Play Today' };
+    return {
+      badgeText: isBday ? 'Birthday Wall 🎂' : 'Daily Ready',
+      badgeTone: 'gold',
+      ctaText: isBday ? 'Open Birthday Wall' : 'Play Today',
+    };
   }
   if (progress.state.status === 'won') {
     return { badgeText: 'Solved Today ✓', badgeTone: 'done', ctaText: 'Play Archive' };
@@ -91,7 +95,15 @@ export function getConnectionsHubStatus() {
     return { badgeText: 'Played Today', badgeTone: 'done', ctaText: 'Play Archive' };
   }
   if (progress.state.guessHistory.length > 0 || progress.state.solvedGroups.length > 0) {
-    return { badgeText: 'In Progress', badgeTone: 'gold', ctaText: 'Continue' };
+    return {
+      badgeText: isBday ? 'Birthday Wall 🎂' : 'In Progress',
+      badgeTone: 'gold',
+      ctaText: 'Continue',
+    };
   }
-  return { badgeText: 'Daily Ready', badgeTone: 'gold', ctaText: 'Play Today' };
+  return {
+    badgeText: isBday ? 'Birthday Wall 🎂' : 'Daily Ready',
+    badgeTone: 'gold',
+    ctaText: isBday ? 'Open Birthday Wall' : 'Play Today',
+  };
 }

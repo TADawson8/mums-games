@@ -1,4 +1,5 @@
 import { GAMES } from './games-registry.js';
+import { isMumsBirthday } from './daily.js';
 import { initPWA, isInstallAvailable, onInstallAvailable, promptInstall } from './pwa.js';
 import { unlockAudio } from './sound.js';
 
@@ -94,6 +95,16 @@ function renderHub() {
     `;
   }).join('');
 
+  const showBirthday = isMumsBirthday() || window.location.hash.includes('birthday=1');
+  const birthdayBannerHtml = showBirthday
+    ? `
+      <div class="hub-birthday-banner" role="status">
+        <span class="hub-birthday-title">Happy Birthday, Mum! 🎂</span>
+        <span class="hub-birthday-desc">Wishing you a wonderful 1st March — there's a special surprise waiting in Wordle &amp; Connections today!</span>
+      </div>
+    `
+    : '';
+
   root.innerHTML = `
     <main class="hub-shell">
       <div class="hub-watermark" aria-hidden="true">${SPADE_SVG}</div>
@@ -103,6 +114,8 @@ function renderHub() {
           <h1 class="hub-title">Mum's Games</h1>
           <p class="hub-subtitle">Peaceful, ad-free games ready to play offline</p>
         </header>
+
+        ${birthdayBannerHtml}
 
         <div id="hub-install-slot"></div>
 
@@ -156,8 +169,9 @@ function renderHub() {
 }
 
 async function handleRoute() {
-  const hash = window.location.hash || '#/';
-  const game = GAMES.find((g) => g.route === hash);
+  const fullHash = window.location.hash || '#/';
+  const baseRoute = fullHash.split('?')[0];
+  const game = GAMES.find((g) => g.route === baseRoute);
 
   if (!game) {
     renderHub();
@@ -169,7 +183,7 @@ async function handleRoute() {
 
   try {
     const mod = await game.load();
-    if ((window.location.hash || '#/') !== game.route) return;
+    if ((window.location.hash || '#/' ).split('?')[0] !== game.route) return;
     activeGame = mod.mount(root, {
       onNavigateHome: () => {
         window.location.hash = '#/';

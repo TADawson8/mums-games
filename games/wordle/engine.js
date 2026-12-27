@@ -1,4 +1,4 @@
-import { getDayIndex, getLocalDateKey, seededShuffle } from '../../shared/js/daily.js';
+import { getDayIndex, getLocalDateKey, isMumsBirthday, seededShuffle } from '../../shared/js/daily.js';
 import { UK_SOLUTIONS, VALID_GUESSES } from './words.js';
 
 export const WORD_LENGTH = 5;
@@ -105,7 +105,9 @@ export function validateHardMode(rawGuess, previousGuesses, rawSolution) {
 export function getDailyWord(date = new Date()) {
   const dayIndex = getDayIndex(WORDLE_EPOCH, date);
   const dateKey = getLocalDateKey(date);
-  const solution = DAILY_ORDER[dayIndex % DAILY_ORDER.length];
+  const solution = isMumsBirthday(date)
+    ? 'MARCH'
+    : DAILY_ORDER[dayIndex % DAILY_ORDER.length];
   return {
     puzzleNumber: dayIndex + 1,
     dateKey,
