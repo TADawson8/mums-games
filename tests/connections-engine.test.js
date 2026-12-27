@@ -26,6 +26,9 @@ export const CONNECTIONS_TESTS = [
     fn() {
       assert(PUZZLES.length >= 65, `Expected >=65 puzzles, got ${PUZZLES.length}`);
       const ids = new Set();
+      const allTitles = new Set();
+      const allItems = new Set();
+      let blankTitleCount = 0;
       const forbiddenSoaps = ['CORONATION', 'EASTENDERS', 'EMMERDALE', 'ROVERS RETURN', 'QUEEN VIC'];
 
       for (const puzzle of [...PUZZLES, BIRTHDAY_PUZZLE]) {
@@ -42,11 +45,21 @@ export const CONNECTIONS_TESTS = [
           assert(g.title && g.title.trim().length > 0, `Puzzle #${puzzle.id} empty group title`);
           assert(!titles.has(g.title), `Puzzle #${puzzle.id} duplicate group title ${g.title}`);
           titles.add(g.title);
+          if (!puzzle.isBirthday) {
+            assert(!allTitles.has(g.title), `Global duplicate group title "${g.title}" in puzzle #${puzzle.id}`);
+            allTitles.add(g.title);
+            if (g.title.includes('___')) blankTitleCount += 1;
+          }
           assertEqual(g.items.length, 4, `Puzzle #${puzzle.id} group "${g.title}" item count`);
           for (const item of g.items) {
             assert(typeof item === 'string' && item.trim().length > 0, `Puzzle #${puzzle.id} empty item`);
             assertEqual(item, item.toUpperCase(), `Puzzle #${puzzle.id} item "${item}" must be uppercase`);
+            assert(item.length <= 18, `Puzzle #${puzzle.id} item "${item}" exceeds 18 chars`);
             assert(!items.has(item), `Puzzle #${puzzle.id} duplicate item "${item}"`);
+            if (!puzzle.isBirthday) {
+              assert(!allItems.has(item), `Global duplicate item "${item}" in puzzle #${puzzle.id}`);
+              allItems.add(item);
+            }
             for (const soap of forbiddenSoaps) {
               assert(!item.includes(soap) && !g.title.includes(soap), `Soap reference ${soap} found`);
             }
@@ -55,6 +68,9 @@ export const CONNECTIONS_TESTS = [
         }
         assertEqual(items.size, 16, `Puzzle #${puzzle.id} total unique items`);
       }
+      assertEqual(allTitles.size, PUZZLES.length * 4, 'All group titles globally unique');
+      assertEqual(allItems.size, PUZZLES.length * 16, 'All tile items globally unique');
+      assert(blankTitleCount <= 22, `Too many fill-in-the-blank groups: ${blankTitleCount}`);
     },
   },
   {

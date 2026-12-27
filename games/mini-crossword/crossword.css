@@ -122,13 +122,17 @@
   color: #1b5e8a;
 }
 
+.cw-cell.is-wrong {
+  color: #b92b2b;
+}
+
 .cw-cell.is-wrong::after {
   content: "";
   position: absolute;
   top: 3px;
   right: 3px;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #d94f4f;
 }

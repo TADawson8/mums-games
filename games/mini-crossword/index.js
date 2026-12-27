@@ -1,11 +1,12 @@
 import { MINI_CROSSWORDS } from './puzzles.js';
 import {
   buildCrosswordShareText,
-  checkWord,
+  checkPuzzle,
   clearCell,
   createCrosswordState,
   formatCrosswordTime,
   getDailyCrossword,
+  isCrosswordFull,
   parseCrossword,
   revealCell,
   setCellLetter,
@@ -179,7 +180,13 @@ export function mount(container, { onNavigateHome }) {
     if (setCellLetter(state, puzzle, cursor.r, cursor.c, letter)) {
       playKeyTap();
       if (state.status === 'won') markWonIfNeeded();
-      else moveCursorInWord(1);
+      else {
+        if (isCrosswordFull(state, puzzle)) {
+          playErrorShake();
+          showToast("Almost there — a letter or two isn't quite right. Tap Check to spot it!", 3200);
+        }
+        moveCursorInWord(1);
+      }
       persist();
       render();
     }
@@ -367,14 +374,18 @@ export function mount(container, { onNavigateHome }) {
 
     container.querySelector('[data-action="check"]')?.addEventListener('click', () => {
       unlockAudio();
-      const res = checkWord(state, puzzle, activeClue);
-      if (res.checked === 0) showToast('Type a few letters first!');
-      else if (res.wrong > 0) {
+      const res = checkPuzzle(state, puzzle);
+      if (res.checked === 0) {
+        showToast('Type a few letters first!');
+      } else if (res.wrong > 0) {
         playErrorShake();
-        showToast(`${res.wrong} letter${res.wrong > 1 ? 's' : ''} marked with a red dot`);
+        showToast(`${res.wrong} letter${res.wrong > 1 ? 's' : ''} marked in red`);
+      } else if (res.empty > 0) {
+        playTileSelect(true);
+        showToast('Everything filled in so far looks right!');
       } else {
         playTileSelect(true);
-        showToast('Everything in this word looks right!');
+        showToast('Everything looks right!');
       }
       persist();
       render();

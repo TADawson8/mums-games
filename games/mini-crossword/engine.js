@@ -106,6 +106,16 @@ function cellKey(r, c) {
   return `${r},${c}`;
 }
 
+export function isCrosswordFull(state, puzzle) {
+  for (let r = 0; r < puzzle.grid.length; r += 1) {
+    for (let c = 0; c < puzzle.grid[0].length; c += 1) {
+      if (puzzle.grid[r][c] === '#') continue;
+      if (!state.entries[r][c]) return false;
+    }
+  }
+  return true;
+}
+
 export function isCrosswordSolved(state, puzzle) {
   for (let r = 0; r < puzzle.grid.length; r += 1) {
     for (let c = 0; c < puzzle.grid[0].length; c += 1) {
@@ -166,6 +176,33 @@ export function checkWord(state, puzzle, clue) {
 
   state.wrongCells = Array.from(wrongSet);
   return { checked, wrong };
+}
+
+export function checkPuzzle(state, puzzle) {
+  if (!state || !puzzle) return { checked: 0, wrong: 0, empty: 0 };
+  let checked = 0;
+  let wrong = 0;
+  let empty = 0;
+  const wrongCells = [];
+
+  for (let r = 0; r < puzzle.grid.length; r += 1) {
+    for (let c = 0; c < puzzle.grid[0].length; c += 1) {
+      if (puzzle.grid[r][c] === '#') continue;
+      const val = state.entries[r][c];
+      if (!val) {
+        empty += 1;
+        continue;
+      }
+      checked += 1;
+      if (val !== puzzle.grid[r][c]) {
+        wrongCells.push(cellKey(r, c));
+        wrong += 1;
+      }
+    }
+  }
+
+  state.wrongCells = wrongCells;
+  return { checked, wrong, empty };
 }
 
 export function revealCell(state, puzzle, r, c) {

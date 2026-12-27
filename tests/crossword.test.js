@@ -1,9 +1,11 @@
 import { MINI_CROSSWORDS } from '../games/mini-crossword/puzzles.js';
 import {
   buildCrosswordShareText,
+  checkPuzzle,
   checkWord,
   createCrosswordState,
   deserializeCrosswordState,
+  isCrosswordFull,
   parseCrossword,
   revealCell,
   serializeCrosswordState,
@@ -59,6 +61,33 @@ export const CROSSWORD_TESTS = [
       assert(buildCrosswordShareText(s, p).includes("Mum's Mini Crossword #1"), 'Share header present');
       const rt = deserializeCrosswordState(serializeCrosswordState(s));
       assertEqual(rt.status, 'won', 'Round-trip preserves won status');
+    },
+  },
+  {
+    name: 'Crossword 3. checkPuzzle flags mistakes across the whole grid and detects full grid',
+    fn() {
+      const p = MINI_CROSSWORDS[0];
+      const s = createCrosswordState(p);
+      const wrong1 = p.grid[0][0] === 'A' ? 'B' : 'A';
+      const wrong2 = p.grid[2][0] === 'A' ? 'B' : 'A';
+      setCellLetter(s, p, 0, 0, wrong1);
+      setCellLetter(s, p, 2, 0, wrong2);
+
+      const res = checkPuzzle(s, p);
+      assertEqual(res.checked, 2, 'Counts 2 filled cells');
+      assertEqual(res.wrong, 2, 'Detects 2 wrong cells across separate rows');
+      assert(res.empty > 0, 'Reports remaining empty cells');
+      assert(s.wrongCells.includes('0,0') && s.wrongCells.includes('2,0'), 'Marks both wrong cells');
+
+      for (let r = 0; r < 5; r += 1) {
+        for (let c = 0; c < 5; c += 1) {
+          if (p.grid[r][c] === '#') continue;
+          const letter = (r === 0 && c === 0) ? wrong1 : p.grid[r][c];
+          setCellLetter(s, p, r, c, letter);
+        }
+      }
+      assertEqual(isCrosswordFull(s, p), true, 'Full grid detected');
+      assertEqual(s.status, 'playing', 'Not won when one letter is wrong');
     },
   },
 ];
