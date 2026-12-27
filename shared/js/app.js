@@ -59,6 +59,25 @@ function renderGameArt(art) {
     `;
   }
 
+  if (art === 'mystery') {
+    return `
+      <div class="hub-art-mystery" aria-hidden="true">
+        <div class="mini-m-grid">
+          <span class="mini-m-cell is-yes">✓</span>
+          <span class="mini-m-cell is-no">✕</span>
+          <span class="mini-m-cell is-no">✕</span>
+          <span class="mini-m-cell is-no">✕</span>
+          <span class="mini-m-cell is-yes">✓</span>
+          <span class="mini-m-cell is-no">✕</span>
+          <span class="mini-m-cell is-no">✕</span>
+          <span class="mini-m-cell is-no">✕</span>
+          <span class="mini-m-cell is-yes">✓</span>
+        </div>
+        <span class="mini-m-glass">🔍</span>
+      </div>
+    `;
+  }
+
   return `
     <div class="game-card-fan" aria-hidden="true">
       <div class="mini-fan-card"><span>Q</span>${SPADE_SVG}</div>

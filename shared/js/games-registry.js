@@ -1,6 +1,7 @@
 import { hasActiveSpiderGame } from '../../games/spider-solitaire/storage.js';
 import { getWordleHubStatus } from '../../games/wordle/storage.js';
 import { getConnectionsHubStatus } from '../../games/connections/storage.js';
+import { getMysteryHubStatus } from '../../games/village-mystery/storage.js';
 
 export const GAMES = [
   {
@@ -32,9 +33,18 @@ export const GAMES = [
     id: 'connections',
     title: 'Connections',
     art: 'connections',
-    description: 'Group 16 words into 4 hidden British & Only Connect-style links across 64 curated walls.',
+    description: 'Group 16 words into 4 hidden British & Only Connect-style links across 65 curated walls.',
     route: '#/connections',
     load: () => import('../../games/connections/index.js'),
     getStatus: () => getConnectionsHubStatus(),
+  },
+  {
+    id: 'village-mystery',
+    title: 'Village Mystery',
+    art: 'mystery',
+    description: 'Solve cosy British village capers using a tick-and-cross logic grid. Gentle 3×3 or Sleuth 4×4.',
+    route: '#/village-mystery',
+    load: () => import('../../games/village-mystery/index.js'),
+    getStatus: () => getMysteryHubStatus(),
   },
 ];

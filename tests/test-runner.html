@@ -46,11 +46,13 @@
     import { TESTS as SPIDER_TESTS } from './spider-engine.test.js';
     import { WORDLE_TESTS } from './wordle-engine.test.js';
     import { CONNECTIONS_TESTS } from './connections-engine.test.js';
+    import { MYSTERY_TESTS } from './mystery-engine.test.js';
 
     const ALL_TESTS = [
       ...SPIDER_TESTS.map((t) => ({ name: `[Spider] ${t.name}`, fn: t.fn })),
       ...WORDLE_TESTS.map((t) => ({ name: `[Wordle] ${t.name}`, fn: t.fn })),
       ...CONNECTIONS_TESTS.map((t) => ({ name: `[Connections] ${t.name}`, fn: t.fn })),
+      ...MYSTERY_TESTS.map((t) => ({ name: `[Mystery] ${t.name}`, fn: t.fn })),
     ];
 
     const listEl = document.getElementById('results');

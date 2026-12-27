@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mums-games-v4';
+const CACHE_NAME = 'mums-games-v5';
 
 const PRECACHE_ASSETS = [
   './',
@@ -35,6 +35,11 @@ const PRECACHE_ASSETS = [
   './games/connections/engine.js',
   './games/connections/storage.js',
   './games/connections/index.js',
+  './games/village-mystery/mystery.css',
+  './games/village-mystery/themes.js',
+  './games/village-mystery/engine.js',
+  './games/village-mystery/storage.js',
+  './games/village-mystery/index.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,6 +62,10 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+function isStaticImage(pathname) {
+  return /\.(png|svg|jpg|jpeg|webp|ico)$/i.test(pathname);
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -64,24 +73,42 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(request)
-        .then((response) => {
+  // Icons & static images: cache-first with network fallback
+  if (isStaticImage(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
           if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return response;
-        })
-        .catch(() => {
+        });
+      })
+    );
+    return;
+  }
+
+  // Navigations, HTML, JS, CSS, manifest: network-first so updates show on the first load online,
+  // with instant offline cache fallback when disconnected.
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
           if (request.mode === 'navigate') {
             return caches.match('./index.html');
           }
           return undefined;
-        });
-    })
+        })
+      )
   );
 });

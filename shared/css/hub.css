@@ -137,6 +137,12 @@
   gap: 20px;
 }
 
+@media (min-width: 720px) {
+  .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .game-card {
   display: flex;
   flex-direction: column;
@@ -246,6 +252,53 @@
 .mini-c-row.is-green span { background: #a0c35a; }
 .mini-c-row.is-blue span { background: #b0c4ef; }
 .mini-c-row.is-purple span { background: #ba81c5; }
+
+.hub-art-mystery {
+  background: linear-gradient(160deg, #faf4e3 0%, #eadec2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.mini-m-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #2f3b35;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.mini-m-cell {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+
+.mini-m-cell.is-yes {
+  background: #dff2e7;
+  color: #136c3f;
+}
+
+.mini-m-cell.is-no {
+  background: #fbe8e6;
+  color: #a8372e;
+  font-size: 0.78rem;
+}
+
+.mini-m-glass {
+  font-size: 2rem;
+  margin-left: -12px;
+  margin-top: 46px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+}
 
 .game-card-fan {
   position: relative;
