@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mums-games-v6';
+const CACHE_NAME = 'mums-games-v7';
 
 const PRECACHE_ASSETS = [
   './',
@@ -40,6 +40,21 @@ const PRECACHE_ASSETS = [
   './games/village-mystery/engine.js',
   './games/village-mystery/storage.js',
   './games/village-mystery/index.js',
+  './games/missing-vowels/missing-vowels.css',
+  './games/missing-vowels/categories.js',
+  './games/missing-vowels/engine.js',
+  './games/missing-vowels/storage.js',
+  './games/missing-vowels/index.js',
+  './games/picture-cross/picture-cross.css',
+  './games/picture-cross/puzzles.js',
+  './games/picture-cross/engine.js',
+  './games/picture-cross/storage.js',
+  './games/picture-cross/index.js',
+  './games/mini-crossword/crossword.css',
+  './games/mini-crossword/puzzles.js',
+  './games/mini-crossword/engine.js',
+  './games/mini-crossword/storage.js',
+  './games/mini-crossword/index.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -73,7 +88,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Icons & static images: cache-first with network fallback
   if (isStaticImage(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -90,8 +104,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigations, HTML, JS, CSS, manifest: network-first so updates show on the first load online,
-  // with instant offline cache fallback when disconnected.
   event.respondWith(
     fetch(request)
       .then((response) => {

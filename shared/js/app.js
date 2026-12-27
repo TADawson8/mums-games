@@ -78,6 +78,41 @@ function renderGameArt(art) {
     `;
   }
 
+  if (art === 'missing-vowels') {
+    return `
+      <div class="hub-art-mv" aria-hidden="true">
+        <div class="mini-mv-pill">GARDEN</div>
+        <div class="mini-mv-clue">FX GLV</div>
+      </div>
+    `;
+  }
+
+  if (art === 'picture-cross') {
+    return `
+      <div class="hub-art-pc" aria-hidden="true">
+        <div class="mini-pc-grid">
+          <span></span><span class="f"></span><span></span><span class="f"></span><span></span>
+          <span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span>
+          <span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span>
+          <span></span><span class="f"></span><span class="f"></span><span class="f"></span><span></span>
+          <span></span><span></span><span class="f"></span><span></span><span></span>
+        </div>
+      </div>
+    `;
+  }
+
+  if (art === 'crossword') {
+    return `
+      <div class="hub-art-cw" aria-hidden="true">
+        <div class="mini-cw-grid">
+          <span>T</span><span>E</span><span>A</span>
+          <span>O</span><span class="b"></span><span>L</span>
+          <span>P</span><span>I</span><span>E</span>
+        </div>
+      </div>
+    `;
+  }
+
   return `
     <div class="game-card-fan" aria-hidden="true">
       <div class="mini-fan-card"><span>Q</span>${SPADE_SVG}</div>
