@@ -34,13 +34,13 @@ To run the automated Spider Solitaire engine unit tests, open `http://localhost:
    git add .
    git commit -m "Initial release: Mum's Games with Spider Solitaire"
    git branch -M main
-   git remote add origin https://github.com/<your-username>/mums-games.git
+   git remote add origin https://github.com/TADawson8/mums-games.git
    git push -u origin main
    ```
 3. On GitHub, go to **Settings → Pages**.
 4. Under **Build and deployment**, set **Source** to **Deploy from a branch**, pick **`main`** and **`/ (root)`**, and click **Save**.
 5. After about a minute, your app will be live at:
-   `https://<your-username>.github.io/mums-games/`
+   `https://tadawson8.github.io/mums-games/`
 
 ---
 
