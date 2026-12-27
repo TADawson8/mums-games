@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="felt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#196144" />
+      <stop offset="55%" stop-color="#145338" />
+      <stop offset="100%" stop-color="#0d3b27" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7d56c" />
+      <stop offset="100%" stop-color="#c99622" />
+    </linearGradient>
+    <filter id="cardShadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#061c12" flood-opacity="0.45" />
+    </filter>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="108" fill="url(#felt)" />
+  <!-- Subtle gold inner frame -->
+  <rect x="26" y="26" width="460" height="460" rx="86" fill="none" stroke="url(#gold)" stroke-width="6" stroke-opacity="0.72" />
+  <!-- Playing card slightly tilted -->
+  <g transform="translate(256 260) rotate(-6) translate(-134 -180)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="268" height="360" rx="28" fill="#fffdf8" stroke="#d7d1c3" stroke-width="4" />
+    <!-- Top-left corner rank & mini spade -->
+    <text x="26" y="64" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="48" font-weight="800" fill="#181c24">A</text>
+    <path d="M43 80 C43 80 26 95 26 105 C26 111 31 115 36 115 C39.5 115 41.8 113 43 110.5 C44.2 113 46.5 115 50 115 C55 115 60 111 60 105 C60 95 43 80 43 80 Z M40.5 111 L37 123 L49 123 L45.5 111 Z" fill="#181c24" />
+    <!-- Bottom-right inverted corner rank -->
+    <g transform="translate(268 360) rotate(180)">
+      <text x="26" y="64" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="48" font-weight="800" fill="#181c24">A</text>
+    </g>
+    <!-- Center bold spade -->
+    <g transform="translate(134 186)">
+      <path d="M0 -84 C0 -84 -68 -24 -68 18 C-68 42 -48 60 -28 60 C-14 60 -5 52 0 43 C5 52 14 60 28 60 C48 60 68 42 68 18 C68 -24 0 -84 0 -84 Z" fill="#181c24" />
+      <path d="M-8 38 C-8 56 -16 74 -30 84 L30 84 C16 74 8 56 8 38 Z" fill="#181c24" />
+    </g>
+  </g>
+</svg>

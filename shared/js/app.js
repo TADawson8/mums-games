@@ -1,0 +1,152 @@
+import { GAMES } from './games-registry.js';
+import { initPWA, isInstallAvailable, onInstallAvailable, promptInstall } from './pwa.js';
+
+const SPADE_SVG = `
+  <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <path d="M32 6 C32 6 8 27 8 40 C8 48.5 14.5 54 22 54 C26.8 54 30.2 51.3 32 48 C33.8 51.3 37.2 54 42 54 C49.5 54 56 48.5 56 40 C56 27 32 6 32 6 Z"/>
+    <path d="M29 45 C29 51 26 57 20 60 L44 60 C38 57 35 51 35 45 Z"/>
+  </svg>
+`;
+
+const root = document.getElementById('app');
+let activeGame = null;
+let uninstallListener = null;
+let installDismissed = false;
+
+function unmountActive() {
+  if (uninstallListener) {
+    uninstallListener();
+    uninstallListener = null;
+  }
+  if (activeGame && typeof activeGame.unmount === 'function') {
+    activeGame.unmount();
+  }
+  activeGame = null;
+}
+
+function renderHub() {
+  unmountActive();
+  document.title = "Mum's Games";
+
+  const cardsHtml = GAMES.map((game) => {
+    const saved = Boolean(game.hasSavedGame?.());
+    return `
+      <article class="game-card">
+        <div class="game-card-art">
+          ${saved ? '<span class="game-card-badge">Game in Progress</span>' : ''}
+          <div class="game-card-fan" aria-hidden="true">
+            <div class="mini-fan-card"><span>Q</span>${SPADE_SVG}</div>
+            <div class="mini-fan-card"><span>K</span>${SPADE_SVG}</div>
+            <div class="mini-fan-card"><span>A</span>${SPADE_SVG}</div>
+          </div>
+        </div>
+        <div class="game-card-body">
+          <h2 class="game-card-title">${game.title}</h2>
+          <p class="game-card-desc">${game.description}</p>
+          <div class="game-card-cta">
+            <button type="button" class="btn btn-primary" data-launch="${game.route}">
+              ${saved ? 'Continue Game' : 'Play'}
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  root.innerHTML = `
+    <main class="hub-shell">
+      <div class="hub-watermark" aria-hidden="true">${SPADE_SVG}</div>
+      <div class="hub-inner">
+        <header class="hub-header">
+          <div class="hub-emblem">${SPADE_SVG}</div>
+          <h1 class="hub-title">Mum's Games</h1>
+          <p class="hub-subtitle">Peaceful, ad-free games ready to play offline</p>
+        </header>
+
+        <div id="hub-install-slot"></div>
+
+        <section class="hub-grid" aria-label="Games">
+          ${cardsHtml}
+          <article class="game-card game-card-placeholder" aria-label="More games coming soon">
+            <div class="placeholder-inner">
+              <div class="placeholder-icon" aria-hidden="true">+</div>
+              <h2 class="placeholder-title">More games coming soon</h2>
+              <p class="placeholder-desc">New favourites can be added here anytime with no extra downloads.</p>
+            </div>
+          </article>
+        </section>
+
+        <footer class="hub-footer">
+          No ads • No internet needed • Progress saves automatically
+        </footer>
+      </div>
+    </main>
+  `;
+
+  root.querySelectorAll('[data-launch]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.location.hash = btn.getAttribute('data-launch');
+    });
+  });
+
+  const installSlot = root.querySelector('#hub-install-slot');
+  const updateInstallBanner = (available) => {
+    if (!installSlot) return;
+    if (!available || installDismissed || !isInstallAvailable()) {
+      installSlot.innerHTML = '';
+      return;
+    }
+    installSlot.innerHTML = `
+      <div class="hub-install-banner">
+        <div class="hub-install-text">
+          <span class="hub-install-title">Add Mum's Games to your Home Screen</span>
+          <span class="hub-install-desc">Opens full-screen like an app and works offline.</span>
+        </div>
+        <div class="hub-install-actions">
+          <button type="button" class="btn btn-ghost" data-install-dismiss>Not now</button>
+          <button type="button" class="btn btn-primary" data-install-accept>Install</button>
+        </div>
+      </div>
+    `;
+    installSlot.querySelector('[data-install-dismiss]')?.addEventListener('click', () => {
+      installDismissed = true;
+      installSlot.innerHTML = '';
+    });
+    installSlot.querySelector('[data-install-accept]')?.addEventListener('click', () => {
+      promptInstall();
+    });
+  };
+
+  uninstallListener = onInstallAvailable(updateInstallBanner);
+}
+
+async function handleRoute() {
+  const hash = window.location.hash || '#/';
+  const game = GAMES.find((g) => g.route === hash);
+
+  if (!game) {
+    renderHub();
+    return;
+  }
+
+  unmountActive();
+  document.title = `${game.title} — Mum's Games`;
+
+  try {
+    const mod = await game.load();
+    // Guard against rapid navigation while importing
+    if ((window.location.hash || '#/') !== game.route) return;
+    activeGame = mod.mount(root, {
+      onNavigateHome: () => {
+        window.location.hash = '#/';
+      },
+    });
+  } catch (err) {
+    console.error('Failed to load game:', err);
+    renderHub();
+  }
+}
+
+initPWA();
+window.addEventListener('hashchange', handleRoute);
+handleRoute();
