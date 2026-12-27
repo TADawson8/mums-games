@@ -22,10 +22,12 @@ import {
   playCompleteRun,
   playDeal,
   playDrop,
+  playNewGameDeal,
   playPick,
   playUndo,
   playWin,
   setSoundEnabled,
+  unlockAudio,
 } from '../../shared/js/sound.js';
 
 const ICONS = {
@@ -354,7 +356,7 @@ export function mount(container, { onNavigateHome }) {
     clearHint();
     emptyPulseCols = [];
     persist();
-    playDeal();
+    playNewGameDeal();
     redraw({ dealAnimate: true });
   }
 
@@ -413,7 +415,7 @@ export function mount(container, { onNavigateHome }) {
 
     if (result.completedRuns.length > 0) {
       justCompletedIndex = state.completedSets.length - 1;
-      window.setTimeout(() => playCompleteRun(), 200);
+      window.setTimeout(() => playCompleteRun(), 460);
       showToast(
         result.completedRuns.length === 1
           ? 'Lucky deal! Completed a K → A run (+100)'
@@ -528,6 +530,10 @@ export function mount(container, { onNavigateHome }) {
             saveSettings(settings);
             if (key === 'soundEnabled') {
               setSoundEnabled(settings.soundEnabled);
+              if (settings.soundEnabled) {
+                unlockAudio();
+                playPick();
+              }
             }
             redraw();
           });
@@ -704,6 +710,7 @@ export function mount(container, { onNavigateHome }) {
   redraw({ dealAnimate: !saved });
   if (!saved) {
     persist();
+    playNewGameDeal();
   }
 
   return {

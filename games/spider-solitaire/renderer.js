@@ -182,7 +182,7 @@ export function renderBoard({
       const el = createCardElement(card, {
         movable,
         metrics,
-        dealDelayMs: isNewDealCard ? colIndex * 22 : null,
+        dealDelayMs: isNewDealCard ? colIndex * 38 : null,
       });
 
       el.style.top = `${positions[cardIndex]}px`;

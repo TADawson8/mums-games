@@ -1,5 +1,6 @@
 import { GAMES } from './games-registry.js';
 import { initPWA, isInstallAvailable, onInstallAvailable, promptInstall } from './pwa.js';
+import { unlockAudio } from './sound.js';
 
 const SPADE_SVG = `
   <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
@@ -85,6 +86,7 @@ function renderHub() {
 
   root.querySelectorAll('[data-launch]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      unlockAudio();
       window.location.hash = btn.getAttribute('data-launch');
     });
   });
@@ -148,5 +150,8 @@ async function handleRoute() {
 }
 
 initPWA();
+const handleFirstUnlock = () => unlockAudio();
+window.addEventListener('pointerdown', handleFirstUnlock, { once: true, passive: true });
+window.addEventListener('keydown', handleFirstUnlock, { once: true, passive: true });
 window.addEventListener('hashchange', handleRoute);
 handleRoute();
