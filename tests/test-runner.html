@@ -38,12 +38,20 @@
   </style>
 </head>
 <body>
-  <h1>Spider Solitaire Engine Tests</h1>
+  <h1>Mum's Games — Automated Unit Tests</h1>
   <div id="summary" class="summary">Running tests...</div>
   <ul id="results"></ul>
 
   <script type="module">
-    import { TESTS } from './spider-engine.test.js';
+    import { TESTS as SPIDER_TESTS } from './spider-engine.test.js';
+    import { WORDLE_TESTS } from './wordle-engine.test.js';
+    import { CONNECTIONS_TESTS } from './connections-engine.test.js';
+
+    const ALL_TESTS = [
+      ...SPIDER_TESTS.map((t) => ({ name: `[Spider] ${t.name}`, fn: t.fn })),
+      ...WORDLE_TESTS.map((t) => ({ name: `[Wordle] ${t.name}`, fn: t.fn })),
+      ...CONNECTIONS_TESTS.map((t) => ({ name: `[Connections] ${t.name}`, fn: t.fn })),
+    ];
 
     const listEl = document.getElementById('results');
     const summaryEl = document.getElementById('summary');
@@ -52,7 +60,7 @@
     let failed = 0;
     const details = [];
 
-    for (const test of TESTS) {
+    for (const test of ALL_TESTS) {
       const li = document.createElement('li');
       try {
         test.fn();
@@ -68,8 +76,8 @@
       listEl.appendChild(li);
     }
 
-    window.__TEST_RESULTS__ = { total: TESTS.length, passed, failed, details };
-    summaryEl.textContent = `${passed}/${TESTS.length} tests passed` + (failed ? ` (${failed} failed)` : ' — All green!');
+    window.__TEST_RESULTS__ = { total: ALL_TESTS.length, passed, failed, details };
+    summaryEl.textContent = `${passed}/${ALL_TESTS.length} tests passed` + (failed ? ` (${failed} failed)` : ' — All green!');
     summaryEl.className = `summary ${failed === 0 ? 'pass' : 'fail'}`;
   </script>
 </body>

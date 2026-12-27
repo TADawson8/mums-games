@@ -1,0 +1,163 @@
+import { PUZZLES } from '../games/connections/puzzles.js';
+import {
+  buildConnectionsShareText,
+  createConnectionsState,
+  deserializeConnectionsState,
+  getProgressiveHint,
+  serializeConnectionsState,
+  submitConnectionsGuess,
+  toggleTile,
+} from '../games/connections/engine.js';
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+function assertEqual(actual, expected, msg) {
+  if (actual !== expected) {
+    throw new Error(`${msg} (expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)})`);
+  }
+}
+
+export const CONNECTIONS_TESTS = [
+  {
+    name: 'Connections 1. All 64 UK puzzles are valid with 16 unique tiles and tiers 0..3',
+    fn() {
+      assert(PUZZLES.length >= 64, `Expected >=64 puzzles, got ${PUZZLES.length}`);
+      const ids = new Set();
+      const forbiddenSoaps = ['CORONATION', 'EASTENDERS', 'EMMERDALE', 'ROVERS RETURN', 'QUEEN VIC'];
+
+      for (const puzzle of PUZZLES) {
+        assert(!ids.has(puzzle.id), `Duplicate puzzle id ${puzzle.id}`);
+        ids.add(puzzle.id);
+        assertEqual(puzzle.groups.length, 4, `Puzzle #${puzzle.id} group count`);
+
+        const tiers = puzzle.groups.map((g) => g.tier).sort().join(',');
+        assertEqual(tiers, '0,1,2,3', `Puzzle #${puzzle.id} tiers`);
+
+        const titles = new Set();
+        const items = new Set();
+        for (const g of puzzle.groups) {
+          assert(g.title && g.title.trim().length > 0, `Puzzle #${puzzle.id} empty group title`);
+          assert(!titles.has(g.title), `Puzzle #${puzzle.id} duplicate group title ${g.title}`);
+          titles.add(g.title);
+          assertEqual(g.items.length, 4, `Puzzle #${puzzle.id} group "${g.title}" item count`);
+          for (const item of g.items) {
+            assert(typeof item === 'string' && item.trim().length > 0, `Puzzle #${puzzle.id} empty item`);
+            assertEqual(item, item.toUpperCase(), `Puzzle #${puzzle.id} item "${item}" must be uppercase`);
+            assert(!items.has(item), `Puzzle #${puzzle.id} duplicate item "${item}"`);
+            for (const soap of forbiddenSoaps) {
+              assert(!item.includes(soap) && !g.title.includes(soap), `Soap reference ${soap} found`);
+            }
+            items.add(item);
+          }
+        }
+        assertEqual(items.size, 16, `Puzzle #${puzzle.id} total unique items`);
+      }
+    },
+  },
+  {
+    name: 'Connections 2. Exact match, One Away nudge, and duplicate-guess protection',
+    fn() {
+      const state = createConnectionsState(PUZZLES[0]);
+      const g0 = state.groups[0].items;
+      const g1 = state.groups[1].items;
+
+      // 3 from group 0 + 1 from group 1 => "One away..."
+      for (const w of [g0[0], g0[1], g0[2], g1[0]]) toggleTile(state, w);
+      const r1 = submitConnectionsGuess(state);
+      assertEqual(r1.ok, true, 'Guess submitted');
+      assertEqual(r1.matchedGroup, null, 'Not a full match');
+      assertEqual(r1.oneAway, true, 'Detects One away');
+      assertEqual(state.mistakesRemaining, 3, 'Costs 1 mistake');
+
+      // Duplicate submission does NOT cost another mistake
+      const dup = submitConnectionsGuess(state);
+      assertEqual(dup.ok, false, 'Duplicate rejected');
+      assertEqual(dup.reason, 'duplicate', 'Duplicate reason');
+      assertEqual(state.mistakesRemaining, 3, 'Mistakes unchanged on duplicate');
+
+      // Exact group 0 match
+      state.selectedTiles = [];
+      for (const w of g0) toggleTile(state, w);
+      const hit = submitConnectionsGuess(state);
+      assertEqual(hit.ok, true, 'Match ok');
+      assert(hit.matchedGroup !== null, 'Matched group returned');
+      assertEqual(state.solvedGroups.length, 1, '1 solved group');
+      assertEqual(state.remainingTiles.length, 12, '12 tiles remain');
+    },
+  },
+  {
+    name: 'Connections 3. Relaxed Mode allows unlimited wrong tries without losing',
+    fn() {
+      const state = createConnectionsState(PUZZLES[0]);
+      const [g0, g1, g2, g3] = state.groups;
+      const wrongSets = [
+        [g0.items[0], g1.items[0], g2.items[0], g3.items[0]],
+        [g0.items[1], g1.items[1], g2.items[1], g3.items[1]],
+        [g0.items[2], g1.items[2], g2.items[2], g3.items[2]],
+        [g0.items[3], g1.items[3], g2.items[3], g3.items[3]],
+        [g0.items[0], g0.items[1], g1.items[2], g2.items[3]],
+      ];
+
+      for (const set of wrongSets) {
+        state.selectedTiles = set.slice();
+        const res = submitConnectionsGuess(state, { relaxedMode: true });
+        assertEqual(res.ok, true, 'Relaxed wrong guess accepted');
+        assertEqual(state.status, 'playing', 'Still playing in Relaxed Mode');
+      }
+      assertEqual(state.mistakesRemaining, 4, 'Mistakes unchanged in Relaxed Mode');
+    },
+  },
+  {
+    name: 'Connections 4. Standard mode reveals remaining groups on 4th mistake',
+    fn() {
+      const state = createConnectionsState(PUZZLES[1]);
+      const [g0, g1, g2, g3] = state.groups;
+      const wrongSets = [
+        [g0.items[0], g1.items[0], g2.items[0], g3.items[0]],
+        [g0.items[1], g1.items[1], g2.items[1], g3.items[1]],
+        [g0.items[2], g1.items[2], g2.items[2], g3.items[2]],
+        [g0.items[3], g1.items[3], g2.items[3], g3.items[3]],
+      ];
+      for (const set of wrongSets) {
+        state.selectedTiles = set.slice();
+        submitConnectionsGuess(state, { relaxedMode: false });
+      }
+      assertEqual(state.status, 'lost', 'Status lost after 4 mistakes');
+      assertEqual(state.revealedGroups.length, 4, 'All 4 unsolved groups revealed');
+      assertEqual(state.remainingTiles.length, 0, 'Remaining tiles cleared');
+    },
+  },
+  {
+    name: 'Connections 5. Progressive hint highlights 2 then 3 tiles of easiest group',
+    fn() {
+      const state = createConnectionsState(PUZZLES[2]);
+      const h1 = getProgressiveHint(state);
+      assertEqual(h1.count, 2, 'First hint selects 2');
+      assertEqual(h1.tier, 0, 'Targets easiest tier');
+      assertEqual(state.selectedTiles.length, 2, 'Selected 2 tiles');
+
+      const h2 = getProgressiveHint(state);
+      assertEqual(h2.count, 3, 'Second hint selects 3');
+      assertEqual(state.selectedTiles.length, 3, 'Selected 3 tiles');
+    },
+  },
+  {
+    name: 'Connections 6. Share text and serialization round-trip accurately',
+    fn() {
+      const state = createConnectionsState(PUZZLES[0]);
+      for (const g of state.groups) {
+        state.selectedTiles = g.items.slice();
+        submitConnectionsGuess(state);
+      }
+      assertEqual(state.status, 'won', 'Won after solving all 4');
+      const share = buildConnectionsShareText(state);
+      assert(share.includes("Mum's Connections #1"), 'Share header present');
+      assert(share.includes('🟨🟨🟨🟨') && share.includes('🟪🟪🟪🟪'), 'Emoji rows present');
+
+      const rt = deserializeConnectionsState(serializeConnectionsState(state));
+      assertEqual(JSON.stringify(rt), JSON.stringify(state), 'Round-trip exact');
+    },
+  },
+];

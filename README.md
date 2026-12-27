@@ -1,14 +1,14 @@
 # Mum's Games
 
-An ad-free, offline-friendly Progressive Web App (PWA) game hub built for Android phones and MacBook browsers, starting with **1-Suit Spider Solitaire**.
+An ad-free, offline-friendly Progressive Web App (PWA) game hub built for Android phones and MacBook browsers, featuring:
+
+- **Spider Solitaire** — Relaxing 1-Suit all-Spades classic with click-and-drag, crisp shuffle/deal sound effects, unlimited Undo, gentle Hints, landscape side rail, and optional Large Card Numbers & Suits.
+- **Wordle (UK Edition)** — Daily 5-letter UK-friendly word plus unlimited Practice mode, accepting both UK and US spellings as guesses, High-Contrast & Large Text options, Hard Mode, guess distribution stats, and WhatsApp-friendly emoji sharing.
+- **Connections (UK & *Only Connect*-Style)** — 64 curated, offline British puzzles tailored around gardening, baking, knitting, geology, archaeology, history, wildlife, *The Archers*, *Bake Off*, detective stories, and witty wordplay. Includes Daily Wall + Archive browser, `"One away..."` nudge, optional Relaxed Mode (unlimited tries), gentle progressive Hints, and shareable results.
 
 - **Zero ads, zero tracking, zero pop-ups**
 - **Works offline** once opened the first time
-- **Click & drag** tuned for both Android touchscreens and MacBook trackpads/mice
-- **Portrait & landscape layouts** (landscape moves controls to a slim side rail so the 10 columns get wider cards and full screen height)
-- **Unlimited Undo**, **gentle Hint highlights**, **automatic saving**, and **win stats**
-- **Optional Large Card Numbers & Suits** toggle in Settings
-- **Multi-game hub** so more favourites can be added later
+- **Automatic saving** across every game
 
 ---
 
@@ -21,7 +21,7 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000` in your browser.  
-To run the automated Spider Solitaire engine unit tests, open `http://localhost:8000/tests/test-runner.html`.
+To run the automated unit tests for all three games, open `http://localhost:8000/tests/test-runner.html`.
 
 ---
 
@@ -32,7 +32,7 @@ To run the automated Spider Solitaire engine unit tests, open `http://localhost:
    ```bash
    git init
    git add .
-   git commit -m "Initial release: Mum's Games with Spider Solitaire"
+   git commit -m "Initial release: Mum's Games"
    git branch -M main
    git remote add origin https://github.com/TADawson8/mums-games.git
    git push -u origin main
@@ -54,16 +54,14 @@ To run the automated Spider Solitaire engine unit tests, open `http://localhost:
 
 - Open the same link in **Safari** or **Chrome**.
 - In Safari: **File → Add to Dock…** pins it right onto her MacBook Dock.
-- Helpful MacBook keyboard shortcuts while playing:
-  - `⌘Z` / `Ctrl+Z` — Undo
-  - `H` — Hint
-  - `D` — Deal next row
-  - `Esc` — Close open popup
+- Helpful MacBook keyboard shortcuts:
+  - **Spider Solitaire**: `⌘Z` / `Ctrl+Z` (Undo), `H` (Hint), `D` (Deal next row), `Esc` (Close popup)
+  - **Wordle**: `A–Z`, `Enter`, `Backspace`, `Esc`
+  - **Connections**: `Esc` (Close popup)
 
 ---
 
-## Adding More Games Later
+## Adding More Games or Connections Packs Later
 
-1. Create a new folder under `games/<game-id>/` exporting `mount(container, { onNavigateHome })` (returning `{ unmount }`).
-2. Register it with one entry in `shared/js/games-registry.js`.
-3. Add the new files to `PRECACHE_ASSETS` in `sw.js` and bump `CACHE_NAME` (e.g. `mums-games-v2`) so her phone automatically downloads the update next time she's online.
+- **New game**: Create a folder under `games/<game-id>/` exporting `mount(container, { onNavigateHome })` (returning `{ unmount }`), register it in `shared/js/games-registry.js`, add its files to `PRECACHE_ASSETS` in `sw.js`, and bump `CACHE_NAME`.
+- **More Connections walls**: Append new `{ id, groups }` entries to `games/connections/puzzles.js` and bump `CACHE_NAME` in `sw.js`.

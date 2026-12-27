@@ -25,28 +25,68 @@ function unmountActive() {
   activeGame = null;
 }
 
+function renderGameArt(art) {
+  if (art === 'wordle') {
+    return `
+      <div class="hub-art-wordle" aria-hidden="true">
+        <div class="mini-w-row">
+          <span class="mini-w-tile is-correct">S</span>
+          <span class="mini-w-tile is-present">C</span>
+          <span class="mini-w-tile is-absent">O</span>
+          <span class="mini-w-tile is-correct">N</span>
+          <span class="mini-w-tile is-correct">E</span>
+        </div>
+        <div class="mini-w-row">
+          <span class="mini-w-tile is-empty"></span>
+          <span class="mini-w-tile is-empty"></span>
+          <span class="mini-w-tile is-empty"></span>
+          <span class="mini-w-tile is-empty"></span>
+          <span class="mini-w-tile is-empty"></span>
+        </div>
+      </div>
+    `;
+  }
+
+  if (art === 'connections') {
+    return `
+      <div class="hub-art-connections" aria-hidden="true">
+        <div class="mini-c-row is-yellow"><span></span><span></span><span></span><span></span></div>
+        <div class="mini-c-row is-green"><span></span><span></span><span></span><span></span></div>
+        <div class="mini-c-row is-blue"><span></span><span></span><span></span><span></span></div>
+        <div class="mini-c-row is-purple"><span></span><span></span><span></span><span></span></div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="game-card-fan" aria-hidden="true">
+      <div class="mini-fan-card"><span>Q</span>${SPADE_SVG}</div>
+      <div class="mini-fan-card"><span>K</span>${SPADE_SVG}</div>
+      <div class="mini-fan-card"><span>A</span>${SPADE_SVG}</div>
+    </div>
+  `;
+}
+
 function renderHub() {
   unmountActive();
   document.title = "Mum's Games";
 
   const cardsHtml = GAMES.map((game) => {
-    const saved = Boolean(game.hasSavedGame?.());
+    const status = game.getStatus ? game.getStatus() : { badgeText: '', badgeTone: 'gold', ctaText: 'Play' };
+    const badgeClass = status.badgeTone === 'done' ? 'game-card-badge badge-done' : 'game-card-badge';
+
     return `
       <article class="game-card">
-        <div class="game-card-art">
-          ${saved ? '<span class="game-card-badge">Game in Progress</span>' : ''}
-          <div class="game-card-fan" aria-hidden="true">
-            <div class="mini-fan-card"><span>Q</span>${SPADE_SVG}</div>
-            <div class="mini-fan-card"><span>K</span>${SPADE_SVG}</div>
-            <div class="mini-fan-card"><span>A</span>${SPADE_SVG}</div>
-          </div>
+        <div class="game-card-art hub-art-${game.art || 'spider'}">
+          ${status.badgeText ? `<span class="${badgeClass}">${status.badgeText}</span>` : ''}
+          ${renderGameArt(game.art)}
         </div>
         <div class="game-card-body">
           <h2 class="game-card-title">${game.title}</h2>
           <p class="game-card-desc">${game.description}</p>
           <div class="game-card-cta">
             <button type="button" class="btn btn-primary" data-launch="${game.route}">
-              ${saved ? 'Continue Game' : 'Play'}
+              ${status.ctaText || 'Play'}
             </button>
           </div>
         </div>
@@ -68,17 +108,10 @@ function renderHub() {
 
         <section class="hub-grid" aria-label="Games">
           ${cardsHtml}
-          <article class="game-card game-card-placeholder" aria-label="More games coming soon">
-            <div class="placeholder-inner">
-              <div class="placeholder-icon" aria-hidden="true">+</div>
-              <h2 class="placeholder-title">More games coming soon</h2>
-              <p class="placeholder-desc">New favourites can be added here anytime with no extra downloads.</p>
-            </div>
-          </article>
         </section>
 
         <footer class="hub-footer">
-          No ads • No internet needed • Progress saves automatically
+          No ads • Works offline • Progress saves automatically • More games can be added anytime
         </footer>
       </div>
     </main>
@@ -136,7 +169,6 @@ async function handleRoute() {
 
   try {
     const mod = await game.load();
-    // Guard against rapid navigation while importing
     if ((window.location.hash || '#/') !== game.route) return;
     activeGame = mod.mount(root, {
       onNavigateHome: () => {
